@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agentic Project Standards — Engineering Handbook</title>
+<style>
+/* ---------- Tokens ----------
+   Colour carries meaning:
+   durable   = blue  (version-controlled project knowledge)
+   transient = amber (local, contributor-owned execution state)
+   realised  = green (implementation that exists)
+   open      = violet (unresolved / not yet specified)           */
+:root{
+  --bg:#fbfbf9; --surface:#f2f3f0; --fg:#1d2227; --muted:#59626b; --line:#d5d9dc;
+  --durable:#1e5a96;   --durable-bg:#e6eef7;
+  --transient:#8a5200; --transient-bg:#fbf0dc;
+  --realised:#17703f;  --realised-bg:#e2f3e9;
+  --open:#6a3fa0;      --open-bg:#efe8f8;
+  --std:#1d2227;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15171a; --surface:#1e2125; --fg:#e5e7e9; --muted:#9ba3ab; --line:#363b41;
+    --durable:#7fb2e8;   --durable-bg:#1b2b3c;
+    --transient:#e3a947; --transient-bg:#352a15;
+    --realised:#69c590;  --realised-bg:#17301f;
+    --open:#bb98e8;      --open-bg:#2a2038;
+    --std:#e5e7e9;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.25rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 var(--sans)}
+a{color:var(--durable)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--durable);outline-offset:2px;border-radius:3px}
+.sr{position:absolute;left:-999px}
+.skip{position:absolute;left:-999px;top:0;background:var(--fg);color:var(--bg);padding:.5rem 1rem;z-index:10}
+.skip:focus{left:0}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3rem;max-width:68rem;margin:0 auto;padding:0 1.5rem}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:2.5rem 0 2rem;font-size:.9rem}
+nav.toc .brand{font-weight:650;margin:0 0 1rem;line-height:1.3}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:.25rem .6rem;margin-left:-.6rem;color:var(--muted);text-decoration:none;border-left:2px solid transparent}
+nav.toc a:hover{color:var(--fg)}
+nav.toc a[aria-current="true"]{color:var(--fg);border-left-color:var(--durable);font-weight:600}
+nav.toc .sub{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--line)}
+main{padding:3rem 0 6rem;max-width:44rem}
+.toc-toggle{display:none}
+
+/* ---------- Typography ---------- */
+h1{font-size:2rem;line-height:1.2;margin:0 0 .5rem;letter-spacing:-.01em}
+h2{font-size:1.4rem;line-height:1.3;margin:3.5rem 0 .75rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .5rem}
+p{margin:.75rem 0}
+.lead{font-size:1.1rem;color:var(--muted)}
+.hash{opacity:0;margin-left:.4rem;text-decoration:none;font-weight:400;color:var(--muted)}
+h2:hover .hash,h2:focus-within .hash,h3:hover .hash,h3:focus-within .hash{opacity:1}
+code{font:.88em var(--mono);background:var(--surface);padding:.1em .35em;border-radius:4px}
+ul,ol{padding-left:1.25rem}
+li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--surface)}
+.scroll{overflow-x:auto}
+
+/* ---------- Content kinds ----------
+   Each carries a text label, so meaning never relies on colour alone. */
+.kind{margin:1.25rem 0;padding:.75rem 1rem 1rem;border-left:4px solid var(--line);background:var(--surface);border-radius:0 6px 6px 0}
+.kind>.label{display:block;font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.25rem;color:var(--muted)}
+.kind>:last-child{margin-bottom:0}
+.standard{border-left-color:var(--std);border-left-width:5px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.standard>.label{color:var(--fg)}
+.principle{border-left-style:double;border-left-width:6px;border-left-color:var(--durable)}
+.principle>.label{color:var(--durable)}
+.example{border-left-style:dashed;border-left-color:var(--muted)}
+.open{border-left-style:dotted;border-left-width:5px;border-left-color:var(--open);background:var(--open-bg)}
+.open>.label{color:var(--open)}
+.explain>.label{color:var(--muted)}
+
+/* ---------- Markers ---------- */
+.chip{display:inline-block;font:600 .75rem var(--sans);padding:.05rem .55rem;border-radius:999px;border:1px solid currentColor}
+.chip.durable{color:var(--durable);background:var(--durable-bg)}
+.chip.transient{color:var(--transient);background:var(--transient-bg);border-style:dashed}
+.chip.realised{color:var(--realised);background:var(--realised-bg)}
+.chip.open{color:var(--open);background:var(--open-bg);border-style:dotted}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin:1rem 0;font-size:.85rem}
+
+/* ---------- Code blocks ---------- */
+.codeblock{position:relative;margin:1rem 0}
+.codeblock pre{margin:0;padding:1rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font:.86rem/1.55 var(--mono)}
+.codeblock pre code{background:none;padding:0;font:inherit}
+.codeblock .cap{font-size:.8rem;color:var(--muted);margin:0 0 .25rem}
+.copy{position:absolute;top:1.7rem;right:.5rem;font:.75rem var(--sans);padding:.2rem .6rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:4px;cursor:pointer}
+.copy:hover{border-color:var(--fg)}
+
+/* ---------- Diagrams ---------- */
+figure{margin:1.75rem 0}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.5rem}
+svg text{font-family:var(--sans);fill:var(--fg);font-size:14px}
+svg .mono{font-family:var(--mono);font-size:13px}
+svg .sm{font-size:12px;fill:var(--muted)}
+svg .b{font-weight:600}
+svg .durable{fill:var(--durable-bg);stroke:var(--durable);stroke-width:1.5}
+svg .transient{fill:var(--transient-bg);stroke:var(--transient);stroke-width:1.5;stroke-dasharray:6 4}
+svg .realised{fill:var(--realised-bg);stroke:var(--realised);stroke-width:1.5}
+svg .t-durable{fill:var(--durable)} svg .t-transient{fill:var(--transient)} svg .t-realised{fill:var(--realised)}
+svg .arrow{stroke:var(--fg);stroke-width:1.6;fill:none}
+svg .arrow-no{stroke:var(--open);stroke-width:1.6;fill:none;stroke-dasharray:3 3}
+svg .head{fill:var(--fg)}
+svg .head-no{fill:var(--open)}
+
+/* ---------- Milestone states: unordered on purpose ---------- */
+.states{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.states span{border:1px solid var(--line);padding:.15rem .8rem;border-radius:999px;font-weight:600;font-size:.9rem;background:var(--surface)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:60rem){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding:0 1.1rem}
+  nav.toc{position:static;max-height:none;padding:1rem 0 0}
+  nav.toc .full{display:none}
+  .toc-toggle{display:block;width:100%;text-align:left;padding:.6rem .8rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;font:600 .9rem var(--sans);cursor:pointer}
+  nav.toc.open .full{display:block;margin-top:.5rem}
+  nav.toc .brand{display:none}
+  main{padding-top:1.5rem}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  :root{--bg:#fff;--surface:#f4f4f4;--fg:#000;--muted:#333;--line:#999}
+  nav.toc,.copy,.hash,.skip{display:none!important}
+  .layout{display:block;max-width:none;padding:0}
+  main{max-width:none;padding:0}
+  .kind,figure,table,.codeblock{break-inside:avoid}
+  h2{break-after:avoid}
+  a{color:inherit}
+}
+.tree{margin:1rem 0}
+.tree pre{margin:0;padding:1rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font:.84rem/1.6 var(--mono)}
+.tree .d{color:var(--durable);font-weight:600}.tree .t{color:var(--transient);font-weight:600}.tree .c{color:var(--muted)}.tree .r{color:var(--realised);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:1rem 0}
+.cols>div{border:1px solid var(--line);border-radius:6px;padding:.6rem .9rem;background:var(--surface)}
+.cols h4{margin:.1rem 0 .4rem;font-size:.95rem}
+.cols ul{margin:0;padding-left:1.1rem;font-size:.92rem}
+.cols .keep{border-color:var(--durable);border-left-width:4px}
+.cols .adapt{border-color:var(--realised);border-left-width:4px}
+.cols .esc{border-color:var(--open);border-style:dotted;border-left-width:4px;background:var(--open-bg)}
+@media (max-width:42rem){.cols{grid-template-columns:1fr}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media (max-width:42rem){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<nav class="toc" id="toc" aria-label="Table of contents">
+  <button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">Contents</button>
+  <div class="full" id="toc-list">
+    <p class="brand">Agentic Project Standards</p>
+    <ol>
+      <li><a href="#model">The mental model</a></li>
+      <li><a href="#structure">1. Repository structure</a></li>
+      <li><a href="#design">2. Project design</a></li>
+      <li><a href="#milestones">3. Milestones</a></li>
+      <li><a href="#workspace">4. Specification workspace</a></li>
+      <li><a href="#spec">5. Specification structure</a></li>
+      <li><a href="#language">6. Specification language</a></li>
+      <li><a href="#approaches">7. Implementation approaches</a></li>
+      <li><a href="#tasks">8. Tasks</a></li>
+      <li><a href="#outcomes">9. Outcome artefacts</a></li>
+      <li><a href="#execution">10. Autonomous execution</a></li>
+      <li><a href="#completion">11. Completion and autonomy</a></li>
+      <li><a href="#intent">12. Guiding intent</a></li>
+      <li><a href="#applying">13. Applying the standards</a></li>
+      <li><a href="#open">Open items</a></li>
+    </ol>
+    <div class="sub"><a href="#reading">How to read this page</a></div>
+  </div>
+</nav>
+
+<main id="content">
+<header>
+  <h1>Agentic Project Standards</h1>
+  <p class="lead">Foundation standards for agent workflows, projects, skills and resources. Other projects reference these standards rather than restating them.</p>
+  <p><span class="chip durable">v0.5 — adds the autonomous loop prompt</span></p>
+</header>
+
+<section aria-labelledby="reading">
+  <h2 id="reading">How to read this page<a class="hash" href="#reading" aria-label="Link to this section">#</a></h2>
+  <p>This page presents <code>agentic-project-standards.md</code>. It is a presentation of that document, not a second source of truth: if the two ever differ, <code>agentic-project-standards.md</code> wins. Explanation and diagrams build a mental model. Only material labelled <strong>Standard</strong> is normative.</p>
+  <div class="legend" aria-label="Legend">
+    <span><span class="chip durable">Durable</span> version-controlled project knowledge</span>
+    <span><span class="chip transient">Transient</span> local execution state</span>
+    <span><span class="chip realised">Realised</span> implementation that exists</span>
+    <span><span class="chip open">Open</span> unresolved</span>
+  </div>
+  <div class="kind standard"><span class="label">Standard</span><p>A mandatory statement, taken from the canonical document.</p></div>
+  <div class="kind principle"><span class="label">Principle</span><p>Guidance that informs judgement and trade-offs.</p></div>
+  <div class="kind example"><span class="label">Example</span><p>An illustration or template. Not itself a requirement.</p></div>
+  <div class="kind open"><span class="label">Open</span><p>Something recorded but not yet resolved.</p></div>
+</section>
+
+<section aria-labelledby="model">
+  <h2 id="model">The mental model<a class="hash" href="#model" aria-label="Link to this section">#</a></h2>
+  <p>A project has <strong>knowledge worth keeping</strong> and <strong>work in progress</strong>. They live in different places and depend on each other one way only.</p>
+  <ul>
+    <li><strong>Project design</strong> says where the project is going. It is durable and shared.</li>
+    <li>A <strong>specification</strong> is a self-contained unit of delivery that contributes towards a milestone. It is local, and carries everything an agent needs to resume work.</li>
+    <li>An <strong>agent</strong> is given a specification and delivers it, choosing its own order of work. The agent is disposable. The specification workspace holds the continuity.</li>
+    <li>The specification is <strong>done when its requirements are demonstrably satisfied</strong>, not when the task list runs out.</li>
+    <li>Anything with lasting value is <strong>promoted</strong> into durable documentation, so the local workspace can always be discarded.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="structure">
+  <h2 id="structure">1. Repository structure<a class="hash" href="#structure" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <p>Keep shared, durable project knowledge clearly separate from transient contributor execution state. These paths are established conventions, not illustrative alternatives.</p>
+  </div>
+
+  <div class="tree">
+    <div class="codeblock">
+      <p class="cap">Annotated repository tree</p>
+      <button class="copy" type="button">Copy</button>
+<pre><code>/
+├── AGENTS.md
+├── CLAUDE.md
+├── docs/
+│   ├── agents/
+│   ├── standards/
+│   └── project/
+│       └── design.md                  # canonical project intent and direction
+└── .local/                            # excluded from version control
+    ├── agent/
+    │   └── prompt.md                  # entry point invoked by external tooling
+    └── specs/                         # canonical location for specification workspaces
+        └── [specification-name]/      # each specification owns a directory
+            ├── spec.md                # mandatory
+            ├── tasks/                 # optional
+            │   └── [task-name].md
+            └── outcomes/              # optional
+                └── [outcome-artefact]</code></pre>
+    </div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 250" role="img" aria-labelledby="f1t f1d">
+      <title id="f1t">Durable and transient areas of the repository</title>
+      <desc id="f1d">docs/ is durable and version-controlled. .local/specs/ holds specification workspaces and .local/agent/ holds the loop prompt; both are transient, contributor-owned and excluded from version control.</desc>
+      <rect x="4" y="4" width="632" height="242" rx="8" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+      <text x="20" y="28" class="b">repository/</text>
+      <rect class="durable" x="24" y="46" width="290" height="180" rx="6"/>
+      <text x="40" y="72" class="mono b t-durable">docs/</text>
+      <text x="40" y="98" class="mono">project/design.md</text>
+      <text x="40" y="118" class="mono">standards/ &#183; agents/</text>
+      <text x="40" y="146" class="sm">Canonical, version-controlled knowledge</text>
+      <text x="40" y="164" class="sm">Survives contributors, agents,</text>
+      <text x="40" y="182" class="sm">sessions and clones</text>
+      <text x="40" y="212" class="b t-durable" font-size="12">DURABLE</text>
+      <rect class="transient" x="326" y="46" width="290" height="180" rx="6"/>
+      <text x="342" y="72" class="mono b t-transient">.local/specs/</text>
+      <text x="342" y="98" class="mono">[specification-name]/</text>
+      <text x="342" y="118" class="mono">.local/agent/prompt.md</text>
+      <text x="342" y="146" class="sm">Contributor-owned execution state</text>
+      <text x="342" y="164" class="sm">Excluded from version control</text>
+      <text x="342" y="182" class="sm">May persist across agent sessions</text>
+      <text x="342" y="212" class="b t-transient" font-size="12">TRANSIENT</text>
+    </svg>
+    <figcaption>Solid blue is durable and shared; dashed amber is transient and local.</figcaption>
+  </figure>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Location</th><th>Holds</th><th>Lifetime</th></tr></thead>
+    <tbody>
+      <tr><td><code>/docs/project/</code></td><td>Canonical, version-controlled project knowledge</td><td>Survives individual contributors, agents, sessions and repository clones</td></tr>
+      <tr><td><code>/.local/agent/</code></td><td>Loop entry points for external tooling. Holds <code>prompt.md</code>: transient, contributor-owned, disposable</td><td>Local workspace only; excluded from version control</td></tr>
+      <tr><td><code>/.local/specs/</code></td><td>Canonical location for local specification workspaces: transient, contributor-owned execution state</td><td>May persist across agent sessions, but is scoped to the local workspace and excluded from version control</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li><code>/docs/project/design.md</code> is the canonical source of project intent and direction.</li>
+      <li><code>/.local/specs/</code> is the canonical location for local specification workspaces.</li>
+      <li><code>/.local/agent/prompt.md</code> is the canonical entry point for autonomous execution. See section 10.</li>
+      <li>Each specification owns an independent directory.</li>
+      <li>Each specification workspace must contain <code>spec.md</code>.</li>
+      <li>Each specification may contain <code>tasks/</code> and <code>outcomes/</code> directories where required. Do not introduce empty directories unnecessarily.</li>
+      <li>The entire <code>/.local/</code> directory must be excluded from version control.</li>
+      <li>Tasks belong to specification workspaces. There is no independent task management structure.</li>
+      <li>Do not introduce competing structures for specifications, plans, research, results or execution state.</li>
+    </ul>
+  </div>
+  <div class="scroll"><table>
+    <caption class="sr">Documentation roles</caption>
+    <thead><tr><th>Path</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>AGENTS.md</code> (root)</td><td>Concise, tool-neutral entry point for agents. Links onward rather than restating.</td></tr>
+      <tr><td><code>CLAUDE.md</code> (root)</td><td>Thin pointer to <code>AGENTS.md</code>. Carries no unique content.</td></tr>
+      <tr><td><code>AGENTS.md</code> / <code>CLAUDE.md</code> (nested)</td><td>Localised guidance for the directory they sit in. See below.</td></tr>
+      <tr><td><code>/docs/agents/</code></td><td>Longer agent-specific guidance, referenced from <code>AGENTS.md</code>.</td></tr>
+      <tr><td><code>/docs/standards/</code></td><td>Engineering standards, for humans and agents.</td></tr>
+      <tr><td><code>/docs/project/</code></td><td>Project design (<code>design.md</code>).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="kind standard"><span class="label">Standard — localised agent guidance</span>
+    <ul>
+      <li><code>AGENTS.md</code> and <code>CLAUDE.md</code> files are generated throughout the repository, in the directory they concern, whenever localised learning is established.</li>
+      <li>They hold precise knowledge about that part of the repository, in preference to general learning or rules, which belong in the root files, <code>/docs/agents/</code> or <code>/docs/standards/</code>.</li>
+      <li>A nested <code>CLAUDE.md</code> is a thin pointer to the <code>AGENTS.md</code> beside it. Content lives in <code>AGENTS.md</code>.</li>
+      <li>Localised guidance is durable and version-controlled. It must not depend on transient local execution state.</li>
+    </ul>
+  </div>
+  <div class="kind principle"><span class="label">Principle</span>
+    <p>Durable does not mean immutable. Project documentation is our current shared understanding and stays open to review, challenge and refinement.</p>
+  </div>
+</section>
+
+<section aria-labelledby="design">
+  <h2 id="design">2. Project design<a class="hash" href="#design" aria-label="Link to this section">#</a></h2>
+  <p><code>/docs/project/design.md</code> is a single document and the canonical source of project intent and direction. It is lightweight, stakeholder-friendly and accessible to both humans and agents.</p>
+  <div class="kind standard"><span class="label">Standard — required sections</span>
+    <ul>
+      <li><strong>Context</strong> — A stakeholder-friendly narrative covering the current circumstances, the problem or opportunity, the desired future state and why the change matters. Always one cohesive story, not separate problem and opportunity statements.</li>
+      <li><strong>Goals</strong> — The enduring outcomes the project intends to achieve.</li>
+      <li><strong>Non-goals</strong> — Outcomes deliberately excluded from the project's scope.</li>
+      <li><strong>Guiding principles</strong> — Project-specific principles that inform decisions and trade-offs, without duplicating general engineering standards.</li>
+      <li><strong>Success statement</strong> — A concise narrative describing the desired long-term state when the project succeeds.</li>
+      <li><strong>Roadmap</strong> — A naturally ordered collection of lightweight milestones describing the anticipated evolution of the project. Milestones live directly within this section.</li>
+    </ul>
+    <p>Do not introduce separate roadmap or milestone documents.</p>
+  </div>
+  <div class="codeblock">
+    <p class="cap">Example — skeleton of design.md</p>
+    <button class="copy" type="button">Copy</button>
+<pre><code># [Project name]
+
+## Context
+
+## Goals
+
+## Non-goals
+
+## Guiding principles
+
+## Success statement
+
+## Roadmap</code></pre>
+  </div>
+</section>
+
+<section aria-labelledby="milestones">
+  <h2 id="milestones">3. Milestones<a class="hash" href="#milestones" aria-label="Link to this section">#</a></h2>
+  <p>A milestone states an intended outcome. It points a direction and does not describe how to get there.</p>
+  <div class="codeblock">
+    <p class="cap">Format</p>
+    <button class="copy" type="button">Copy</button>
+<pre><code>### MS 1 — [Name] — [State]
+
+A concise executive statement capturing the intended
+outcome and why it matters.</code></pre>
+  </div>
+  <div class="kind standard"><span class="label">Standard — supported states</span>
+    <div class="states" role="list"><span role="listitem">Todo</span><span role="listitem">In progress</span><span role="listitem">Complete</span></div>
+  </div>
+  <div class="kind standard"><span class="label">Standard — milestone rules</span>
+    <ul>
+      <li>Express the intended outcome and its value in minimal text, preferably one or two sentences.</li>
+      <li>Remain stakeholder-friendly and implementation-agnostic.</li>
+      <li>Do not introduce milestone-level goals, non-goals, dependencies, acceptance criteria, implementation plans, estimates or contributor assignments.</li>
+      <li>Ordering is the natural anticipated progression of the project, not mandatory sequencing or a formal dependency relationship.</li>
+      <li>Contributors and agents are not required to construct or maintain mental dependency trees between milestones.</li>
+      <li>Embrace opportunities to advance future milestones where appropriate.</li>
+      <li>Milestones are continuously reviewable and may be refined, reordered, introduced, consolidated or removed as understanding evolves.</li>
+      <li>Numbering is positional, not a permanent identifier.</li>
+      <li>Completion is the realisation of the intended outcome, not the completion of individual specifications or tasks.</li>
+    </ul>
+  </div>
+  <div class="kind principle"><span class="label">Principle</span><p><strong>Milestones communicate direction, not specification.</strong></p></div>
+</section>
+
+<section aria-labelledby="workspace">
+  <h2 id="workspace">4. Specification workspace<a class="hash" href="#workspace" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <p>A specification workspace is the self-contained unit of autonomous delivery and persistent execution context. It lives at <code>/.local/specs/[specification-name]/</code>. The workspace must enable an agent to resume delivery without access to previous conversations.</p>
+  </div>
+  <div class="tree">
+    <div class="codeblock">
+      <p class="cap">Example — a specification workspace</p>
+      <button class="copy" type="button">Copy</button>
+<pre><code>.local/specs/installer/
+├── spec.md                       # entry point; intent, requirements, state, outcome index
+├── tasks/
+│   └── installer-cleanup.md      # supporting detail for one task
+└── outcomes/
+    ├── mac-vs-windows.md         # comparison
+    ├── filesystem-model.md       # technical decision
+    ├── performance-baseline.csv  # measurements
+    └── prototype/                # prototype</code></pre>
+    </div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Path</th><th>Status</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td><code>spec.md</code></td><td>Mandatory</td><td>The entry point and canonical source of specification intent, requirements, execution state and outcome discovery.</td></tr>
+      <tr><td><code>tasks/</code></td><td>Optional</td><td>Supporting execution documents for individual tasks where additional detail materially improves delivery or session continuity.</td></tr>
+      <tr><td><code>outcomes/</code></td><td>Optional</td><td>Artefacts capturing established knowledge, decisions, comparisons, designs, measurements, prototypes and verification evidence.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="spec">
+  <h2 id="spec">5. Specification structure<a class="hash" href="#spec" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard — mandatory template</span>
+    <p>Every <code>spec.md</code> follows this structure.</p>
+  </div>
+  <div class="codeblock">
+    <p class="cap">spec.md template</p>
+    <button class="copy" type="button">Copy</button>
+<pre><code># Specification — [Name]
+
+**State:** Todo | In progress | Complete
+
+**Milestone:** [Milestone name](/docs/project/design.md#roadmap)
+
+## Intent
+
+A concise statement describing the intended change
+and why it matters.
+
+## Requirements
+
+- The system shall...
+- When..., the system shall...
+- If..., then the system shall...
+
+## Tasks
+
+- [ ] T1 — Intended incremental outcome.
+- [ ] T2 — Intended incremental outcome.
+- [ ] T3 — [Intended incremental outcome](./tasks/task-name.md).
+
+## Outcomes
+
+- [Outcome name](./outcomes/example.md) — Description
+  of the established knowledge or supporting artefact.</code></pre>
+  </div>
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>A specification must reference the project milestone it contributes towards. Link to the Roadmap section (<code>/docs/project/design.md#roadmap</code>) and identify the milestone by name, not by number or state, so the link remains valid when milestone ordering or state changes. If a milestone is renamed, update the specifications that cite it.</li>
+      <li>Multiple specifications may contribute towards a milestone. Completing a specification does not necessarily complete its milestone.</li>
+      <li>The Outcomes section may initially be empty or indicate that no outcome artefacts have been established.</li>
+      <li>Do not duplicate project-level goals, non-goals or guiding principles within specifications.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="language">
+  <h2 id="language">6. Specification language<a class="hash" href="#language" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <p>EARS (Easy Approach to Requirements Syntax) is the established foundation for specification requirements, not an optional alternative.</p>
+    <ul>
+      <li>Requirements must be expressed using appropriate EARS patterns.</li>
+      <li>Requirements must be independently verifiable.</li>
+      <li>Do not introduce separate acceptance criteria that duplicate requirements.</li>
+      <li>Requirements collectively define the conditions under which the specification can be considered complete.</li>
+      <li>Tasks are not required to map to individual requirements. The implementation approach considers the specification holistically.</li>
+    </ul>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="f2t f2d">
+      <title id="f2t">Requirements, tasks and outcomes are separate</title>
+      <desc id="f2d">Three separate groups sit side by side with no connections between them: requirements define when the specification is complete; tasks are incremental outcomes; outcome artefacts hold established knowledge.</desc>
+      <rect class="transient" x="10" y="20" width="195" height="150" rx="6"/>
+      <text x="24" y="46" class="b">Requirements</text>
+      <text x="24" y="72" class="sm">Obligations, in EARS form</text>
+      <text x="24" y="90" class="sm">Independently verifiable</text>
+      <text x="24" y="108" class="sm">Together define when the</text>
+      <text x="24" y="126" class="sm">specification is complete</text>
+      <rect class="transient" x="222" y="20" width="195" height="150" rx="6"/>
+      <text x="236" y="46" class="b">Tasks</text>
+      <text x="236" y="72" class="sm">Meaningful incremental</text>
+      <text x="236" y="90" class="sm">outcomes in spec.md</text>
+      <text x="236" y="108" class="sm">Identity, not priority</text>
+      <text x="236" y="126" class="sm">or order</text>
+      <rect class="transient" x="434" y="20" width="195" height="150" rx="6"/>
+      <text x="448" y="46" class="b">Outcome artefacts</text>
+      <text x="448" y="72" class="sm">Actionable knowledge</text>
+      <text x="448" y="90" class="sm">Any format</text>
+      <text x="448" y="108" class="sm">Discovered via the index</text>
+      <text x="448" y="126" class="sm">in spec.md</text>
+      <text x="320" y="204" text-anchor="middle" class="sm">No one-to-one mapping, dependency tree or required order between these groups.</text>
+    </svg>
+    <figcaption>Deliberately unconnected. Requirements say what must hold. Tasks and outcomes are how the work progresses.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="approaches">
+  <h2 id="approaches">7. Implementation approaches<a class="hash" href="#approaches" aria-label="Link to this section">#</a></h2>
+  <p>Requirements establish obligations. An implementation approach is the agent's current understanding of how those obligations can most effectively be satisfied.</p>
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>Do not require a standalone implementation plan, technical design or approach document for every specification.</li>
+      <li>An approach may be:
+        <ul>
+          <li>expressed through the specification's task decomposition;</li>
+          <li>elaborated within a supporting task file where additional execution context is necessary;</li>
+          <li>captured as an outcome artefact where it represents an established technical decision, design or reusable body of knowledge;</li>
+          <li>realised directly through implementation where additional documentation provides no value.</li>
+        </ul>
+      </li>
+      <li>Do not require an approach to be duplicated across task files or mapped to individual requirements.</li>
+      <li>Implementation approaches are adaptive. Agents may reconsider and refine them as knowledge emerges, provided specification intent, requirements and established standards remain satisfied.</li>
+      <li>Do not treat an approach as another set of immutable requirements.</li>
+    </ul>
+  </div>
+  <div class="kind example"><span class="label">Example</span>
+    <p>For example, <code>outcomes/filesystem-model.md</code> may establish a technical approach that informs multiple subsequent tasks. Do not require that approach to be duplicated across task files or mapped to individual requirements.</p>
+  </div>
+</section>
+
+<section aria-labelledby="tasks">
+  <h2 id="tasks">8. Tasks<a class="hash" href="#tasks" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <p>Tasks are maintained within <code>spec.md</code>. Each task must have:</p>
+    <ul>
+      <li>A stable, specification-scoped identifier.</li>
+      <li>A concise, outcome-oriented statement.</li>
+      <li>A completion state.</li>
+      <li>An optional link to a supporting task file.</li>
+    </ul>
+    <ul>
+      <li>Task identifiers establish identity, not priority, execution order or dependencies.</li>
+      <li>Tasks describe meaningful incremental outcomes, not open-ended activities.</li>
+      <li>Where analytical work is required, the task must establish knowledge, resolve uncertainty or produce an actionable outcome that advances specification delivery.</li>
+      <li>Task files are optional. Do not create an independent file for every task.</li>
+      <li>The specification remains the canonical source of task state.</li>
+    </ul>
+  </div>
+  <div class="pair">
+    <div class="kind example"><span class="label">Prefer</span>
+      <ul>
+        <li>Establish platform-specific installation constraints.</li>
+        <li>Establish a reproducible performance baseline.</li>
+        <li>Determine an appropriate filesystem change model.</li>
+      </ul>
+    </div>
+    <div class="kind example"><span class="label">Avoid</span>
+      <ul>
+        <li>Investigate operating systems.</li>
+        <li>Research performance.</li>
+        <li>Explore filesystem options.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="outcomes">
+  <h2 id="outcomes">9. Outcome artefacts<a class="hash" href="#outcomes" aria-label="Link to this section">#</a></h2>
+  <p>Outcome artefacts are persistent, specification-scoped execution knowledge that can be consumed by subsequent tasks, agents and autonomous loop iterations.</p>
+  <div class="tree">
+    <div class="codeblock">
+      <p class="cap">Example — outcome artefacts may take any appropriate format</p>
+      <button class="copy" type="button">Copy</button>
+<pre><code>outcomes/
+├── mac-vs-windows.md
+├── architecture.svg
+├── benchmark.csv
+├── compatibility.json
+├── verification.md
+└── prototype/</code></pre>
+    </div>
+  </div>
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>Do not impose a universal Markdown template or consolidate all outcomes into a single <code>outcomes.md</code>.</li>
+      <li>Outcome artefacts must capture actionable knowledge rather than chronological accounts of activity.</li>
+      <li>Maintain a lightweight index within <code>spec.md</code> linking to available outcome artefacts and describing their relevance.</li>
+      <li>Agents use the index to discover and selectively consume relevant context. Do not require agents to load every outcome artefact for every task.</li>
+      <li>Do not require a one-to-one relationship between requirements, tasks and outcome artefacts.</li>
+      <li>Where an outcome is adequately expressed through implementation, tests or durable documentation, do not duplicate it unnecessarily.</li>
+    </ul>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-labelledby="f3t f3d">
+      <title id="f3t">Progressive context consumption</title>
+      <desc id="f3d">The agent reads spec.md, then uses the outcomes index to select only the relevant task files and outcome artefacts. Artefacts that are not relevant to the current work are not loaded.</desc>
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="transient" x="10" y="110" width="150" height="70" rx="6"/>
+      <text x="24" y="138" class="mono b">spec.md</text>
+      <text x="24" y="158" class="sm">Always read first;</text>
+      <text x="24" y="173" class="sm">holds the outcome index</text>
+
+      <rect class="durable" x="10" y="20" width="150" height="56" rx="6"/>
+      <text x="24" y="44" class="b" font-size="13">Design, standards,</text>
+      <text x="24" y="62" class="b" font-size="13">agent guidance</text>
+
+      <line class="arrow" x1="162" y1="130" x2="258" y2="60" marker-end="url(#a3)"/>
+      <line class="arrow" x1="162" y1="145" x2="258" y2="130" marker-end="url(#a3)"/>
+      <line class="arrow" x1="162" y1="160" x2="258" y2="200" marker-end="url(#a3)"/>
+      <text x="170" y="214" class="sm">selected via the index</text>
+
+      <rect class="transient" x="260" y="36" width="210" height="44" rx="6"/>
+      <text x="274" y="63" class="mono">outcomes/filesystem-model.md</text>
+      <rect class="transient" x="260" y="108" width="210" height="44" rx="6"/>
+      <text x="274" y="135" class="mono">tasks/installer-cleanup.md</text>
+      <rect class="transient" x="260" y="180" width="210" height="44" rx="6"/>
+      <text x="274" y="207" class="mono">outcomes/performance-baseline.csv</text>
+      <text x="490" y="63" class="sm" style="fill:var(--realised)">&#10003; loaded</text>
+      <text x="490" y="135" class="sm" style="fill:var(--realised)">&#10003; loaded</text>
+      <text x="490" y="207" class="sm" style="fill:var(--realised)">&#10003; loaded</text>
+
+      <rect x="260" y="244" width="210" height="40" rx="6" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="2 4"/>
+      <text x="274" y="269" class="mono sm">other artefacts, not needed now</text>
+      <text x="490" y="269" class="sm">not loaded</text>
+      <text x="10" y="276" class="sm">Design, standards and agent</text>
+      <text x="10" y="292" class="sm">guidance are consumed too.</text>
+    </svg>
+    <figcaption>Illustrative. Which items are relevant depends on the work in hand. The agent never has to load everything.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="execution">
+  <h2 id="execution">10. Autonomous execution<a class="hash" href="#execution" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <p>The specification workspace is the entry point for autonomous execution. An autonomous loop is instructed to deliver the active specification, rather than mechanically process its task list.</p>
+  </div>
+  <p>External tooling starts each iteration by invoking <code>/.local/agent/prompt.md</code>. The prompt:</p>
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>names the active specification by path;</li>
+      <li>instructs the agent to deliver that specification following this section, without restating these standards;</li>
+      <li>ends with the promotion check described in section 11.</li>
+    </ul>
+    <p>The prompt is a thin, disposable pointer. It holds no knowledge that is not in the active <code>spec.md</code> or in durable documentation. Only one specification is active at a time. Whoever activates a specification updates the prompt to name it.</p>
+  </div>
+  <p>Each iteration should:</p>
+  <ol>
+    <li>Read the active <code>spec.md</code>.</li>
+    <li>Consume the relevant project design, engineering standards and agent guidance.</li>
+    <li>Establish the current repository state.</li>
+    <li>Discover and consume relevant task files and outcome artefacts.</li>
+    <li>Reassess the specification holistically.</li>
+    <li>Determine the most appropriate work to undertake.</li>
+    <li>Execute and validate meaningful incremental outcomes.</li>
+    <li>Persist established knowledge and supporting artefacts.</li>
+    <li>Update task and specification state.</li>
+    <li>Determine whether the specification requirements have been satisfied.</li>
+  </ol>
+
+  <figure>
+    <svg viewBox="0 0 760 640" role="img" aria-labelledby="f4t f4d">
+      <title id="f4t">Autonomous execution loop</title>
+      <desc id="f4d">Ten steps run in sequence within one iteration. If requirements are not yet satisfied the loop returns to step one. If they are satisfied the specification is complete. A dashed exceptional exit from any step leads to human intervention for genuine blockers, material changes to intent or requirements, or decisions beyond authorised boundaries.</desc>
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="a4n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head-no" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <!-- steps -->
+      <g>
+        <rect class="durable" x="190" y="20" width="340" height="40" rx="6"/><text x="204" y="45" class="b">1</text><text x="230" y="45">Read the active spec.md</text>
+        <rect class="durable" x="190" y="74" width="340" height="40" rx="6"/><text x="204" y="99" class="b">2</text><text x="230" y="99">Consume design, standards, agent guidance</text>
+        <rect class="transient" x="190" y="128" width="340" height="40" rx="6"/><text x="204" y="153" class="b">3</text><text x="230" y="153">Establish current repository state</text>
+        <rect class="transient" x="190" y="182" width="340" height="40" rx="6"/><text x="204" y="207" class="b">4</text><text x="230" y="207">Discover task files and outcome artefacts</text>
+        <rect class="transient" x="190" y="236" width="340" height="40" rx="6"/><text x="204" y="261" class="b">5</text><text x="230" y="261">Reassess the specification holistically</text>
+        <rect class="transient" x="190" y="290" width="340" height="40" rx="6"/><text x="204" y="315" class="b">6</text><text x="230" y="315">Determine the most appropriate work</text>
+        <rect class="realised" x="190" y="344" width="340" height="40" rx="6"/><text x="204" y="369" class="b">7</text><text x="230" y="369">Execute and validate incremental outcomes</text>
+        <rect class="transient" x="190" y="398" width="340" height="40" rx="6"/><text x="204" y="423" class="b">8</text><text x="230" y="423">Persist knowledge and supporting artefacts</text>
+        <rect class="transient" x="190" y="452" width="340" height="40" rx="6"/><text x="204" y="477" class="b">9</text><text x="230" y="477">Update task and specification state</text>
+        <rect class="realised" x="190" y="506" width="340" height="40" rx="6"/><text x="204" y="531" class="b">10</text><text x="230" y="531" class="b">Requirements satisfied?</text>
+      </g>
+      <g class="arrow">
+        <line class="arrow" x1="360" y1="60" x2="360" y2="72" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="114" x2="360" y2="126" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="168" x2="360" y2="180" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="222" x2="360" y2="234" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="276" x2="360" y2="288" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="330" x2="360" y2="342" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="384" x2="360" y2="396" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="438" x2="360" y2="450" marker-end="url(#a4)"/>
+        <line class="arrow" x1="360" y1="492" x2="360" y2="504" marker-end="url(#a4)"/>
+      </g>
+      <!-- loop back -->
+      <path class="arrow" d="M530 526 H570 V40 H532" marker-end="url(#a4)"/>
+      <text x="580" y="250" class="sm">Not yet satisfied:</text>
+      <text x="580" y="268" class="sm">next iteration. Order and</text>
+      <text x="580" y="286" class="sm">number of tasks per pass</text>
+      <text x="580" y="304" class="sm">are the agent's choice.</text>
+      <!-- complete -->
+      <line class="arrow" x1="360" y1="546" x2="360" y2="580" marker-end="url(#a4)"/>
+      <text x="372" y="568" class="sm">Satisfied</text>
+      <rect class="realised" x="240" y="582" width="240" height="38" rx="6"/>
+      <text x="360" y="606" text-anchor="middle" class="b">Specification complete</text>
+      <!-- exceptional exit -->
+      <line class="arrow-no" x1="176" y1="40" x2="176" y2="526"/>
+      <line class="arrow-no" x1="176" y1="290" x2="162" y2="290" marker-end="url(#a4n)"/>
+      <rect x="6" y="226" width="154" height="128" rx="6" fill="var(--open-bg)" stroke="var(--open)" stroke-width="1.5" stroke-dasharray="2 4"/>
+      <text x="14" y="246" class="sm b" style="fill:var(--open)">Exceptional exit</text>
+      <text x="14" y="264" class="sm">Genuine blocker, material</text>
+      <text x="14" y="280" class="sm">change to intent or</text>
+      <text x="14" y="296" class="sm">requirements, or a decision</text>
+      <text x="14" y="312" class="sm">beyond authorised</text>
+      <text x="14" y="328" class="sm">boundaries</text>
+      <text x="14" y="346" class="sm b" style="fill:var(--open)">&#8594; human</text>
+    </svg>
+    <figcaption>The loop ends when requirements are satisfied, not when the task list is exhausted. Colour: blue reads durable guidance, amber is local execution state, green is realised work and the completion check.</figcaption>
+  </figure>
+
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>Agents may undertake tasks in the order they determine to be most appropriate. Task ordering is guidance, not an execution constraint.</li>
+      <li>Agents may introduce, refine, reorder, consolidate, split or remove tasks as understanding evolves.</li>
+      <li>Do not require one task per iteration.</li>
+      <li>Each iteration must leave the repository and specification workspace in a coherent, resumable state.</li>
+      <li>The agent instance is disposable. The specification workspace retains continuity.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="completion">
+  <h2 id="completion">11. Completion and autonomy boundaries<a class="hash" href="#completion" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>Specification completion is determined by demonstrable requirement satisfaction, not exhaustion of the task list.</li>
+      <li>Agents are empowered to make routine engineering decisions, execute tests, validate outcomes and adapt their approach autonomously.</li>
+      <li>Human intervention is exceptional and reserved for genuine blockers, material changes to agreed intent or requirements, and decisions exceeding authorised boundaries.</li>
+      <li>Agents must not silently weaken requirements or modify specification intent to accommodate implementation difficulties.</li>
+      <li>Authorised boundaries: everything inside the specification's scope is autonomous, except that an agent must obtain human approval to:
+        <ul>
+          <li>change specification intent or requirements;</li>
+          <li>edit <code>design.md</code> goals, non-goals or milestones;</li>
+          <li>take actions outside the repository or that are irreversible, such as pushing, publishing or deleting data;</li>
+          <li>add new external dependencies or services;</li>
+          <li>make changes with security, credential or cost implications.</li>
+        </ul>
+      </li>
+      <li>Enduring knowledge must be promoted into the appropriate durable documentation rather than retained solely within a specification workspace.</li>
+      <li>Promote knowledge as soon as it is established, and check again before declaring the specification complete. Promote by kind:
+        <ul>
+          <li>changes to project intent go to <code>/docs/project/design.md</code>;</li>
+          <li>engineering conventions and technical decisions go to <code>/docs/standards/</code>;</li>
+          <li>general agent operating guidance goes to <code>/docs/agents/</code>;</li>
+          <li>precise knowledge about one part of the repository goes to the nearest <code>AGENTS.md</code> (with its <code>CLAUDE.md</code> pointer) in that directory;</li>
+          <li>knowledge that fits none of these stays in the workspace.</li>
+        </ul>
+      </li>
+      <li>Local execution state may reference durable project documentation. Durable project documentation must never depend on transient local execution state.</li>
+      <li>It must be possible to discard the entire <code>.local/</code> directory, including <code>/.local/agent/prompt.md</code>, without losing canonical project knowledge.</li>
+    </ul>
+  </div>
+
+  <h3 id="boundaries">Autonomy boundaries<a class="hash" href="#boundaries" aria-label="Link to this section">#</a></h3>
+  <div class="cols">
+    <div class="adapt"><h4>Agents may adapt</h4>
+      <ul>
+        <li>Routine engineering decisions</li>
+        <li>Tests and validation</li>
+        <li>The implementation approach</li>
+        <li>Tasks: introduce, refine, reorder, consolidate, split, remove</li>
+        <li>Order of work</li>
+      </ul></div>
+    <div class="keep"><h4>Agents must preserve</h4>
+      <ul>
+        <li>Specification intent</li>
+        <li>Requirements, never silently weakened</li>
+        <li>Established standards</li>
+      </ul></div>
+    <div class="esc"><h4>Escalate to a human</h4>
+      <ul>
+        <li>Genuine blockers</li>
+        <li>Material changes to agreed intent or requirements</li>
+        <li>Decisions exceeding authorised boundaries</li>
+      </ul></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 260" role="img" aria-labelledby="f5t f5d">
+      <title id="f5t">Knowledge promotion</title>
+      <desc id="f5d">Enduring knowledge moves from the transient specification workspace into the appropriate durable documentation. Durable documentation must never depend on the workspace.</desc>
+      <defs>
+        <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="a5n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head-no" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <rect class="transient" x="10" y="30" width="200" height="170" rx="6"/>
+      <text x="24" y="56" class="mono b t-transient">.local/specs/&#8230;</text>
+      <text x="24" y="86" class="mono sm">spec.md</text>
+      <text x="24" y="106" class="mono sm">tasks/</text>
+      <text x="24" y="126" class="mono sm">outcomes/</text>
+      <text x="24" y="176" class="b t-transient" font-size="12">TRANSIENT</text>
+
+      <rect class="durable" x="430" y="30" width="200" height="170" rx="6"/>
+      <text x="444" y="56" class="b">Appropriate durable</text>
+      <text x="444" y="74" class="b">documentation</text>
+      <text x="444" y="104" class="mono sm">project/ · intent</text>
+      <text x="444" y="124" class="mono sm">standards/ · conventions, decisions</text>
+      <text x="444" y="144" class="mono sm">agents/ · agent guidance</text>
+      <text x="444" y="164" class="mono sm">nested AGENTS.md · local</text>
+      <text x="444" y="190" class="b t-durable" font-size="12">DURABLE</text>
+
+      <line class="arrow" x1="212" y1="90" x2="428" y2="90" marker-end="url(#a5)"/>
+      <text x="320" y="80" text-anchor="middle" class="sm">enduring knowledge promoted</text>
+      <line class="arrow" x1="212" y1="130" x2="428" y2="130" marker-end="url(#a5)"/>
+      <text x="320" y="122" text-anchor="middle" class="sm">may reference</text>
+      <line class="arrow-no" x1="428" y1="170" x2="212" y2="170" marker-end="url(#a5n)"/>
+      <text x="320" y="190" text-anchor="middle" class="sm" style="fill:var(--open)">&#10005; must never depend on</text>
+      <text x="320" y="238" text-anchor="middle" class="sm">Knowledge that fits no destination stays in the workspace.</text>
+    </svg>
+    <figcaption>Promotion and references run one way, from local to durable. The dotted violet line is the forbidden direction. Promote as soon as knowledge is established, by kind.</figcaption>
+  </figure>
+
+  <div class="kind principle"><span class="label">Principle — the discard test</span>
+    <p>If you could delete <code>.local/</code> today and lose nothing the project needs, the boundary is in the right place.</p>
+  </div>
+</section>
+
+<section aria-labelledby="intent">
+  <h2 id="intent">12. Guiding intent<a class="hash" href="#intent" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <p>A contributor or agent should be able to establish the project's purpose, boundaries, ambitions, progress and future direction by reading a single project design document.</p>
+    <p>Express intent at progressively narrower levels of scope: <strong>Project design → Milestone → Specification → Task → Implementation</strong>.</p>
+    <p>Introduce detail only where it provides value.</p>
+    <p>A repository retains the knowledge required to continue the project, not the working state of every contributor who has worked on it.</p>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 420" role="img" aria-labelledby="f6t f6d">
+      <title id="f6t">Levels of intent</title>
+      <desc id="f6d">Five levels of progressively narrower scope. Project design and milestones are durable. Several specifications can contribute towards one milestone; completing one does not necessarily complete the milestone. Specifications and tasks are transient. Implementation is realised.</desc>
+      <rect class="durable" x="20" y="14" width="600" height="56" rx="6"/>
+      <text x="36" y="40" class="b">Project design</text><text x="36" y="58" class="sm">Purpose, boundaries, ambitions, direction</text>
+      <text x="604" y="40" text-anchor="end" class="b t-durable" font-size="12">DURABLE</text>
+
+      <rect class="durable" x="50" y="84" width="540" height="56" rx="6"/>
+      <text x="66" y="110" class="b">Milestone</text><text x="66" y="128" class="sm">Intended outcome. Complete when the outcome is realised.</text>
+      <text x="574" y="110" text-anchor="end" class="b t-durable" font-size="12">DURABLE</text>
+
+      <rect class="transient" x="80" y="154" width="480" height="92" rx="6"/>
+      <text x="96" y="180" class="b">Specifications</text>
+      <text x="544" y="180" text-anchor="end" class="b t-transient" font-size="12">TRANSIENT</text>
+      <rect class="transient" x="96" y="192" width="140" height="40" rx="5"/><text x="108" y="217" class="mono">spec A</text>
+      <rect class="transient" x="250" y="192" width="140" height="40" rx="5"/><text x="262" y="217" class="mono">spec B</text>
+      <rect class="transient" x="404" y="192" width="140" height="40" rx="5"/><text x="416" y="217" class="mono">spec C</text>
+
+      <rect class="transient" x="110" y="260" width="420" height="52" rx="6"/>
+      <text x="126" y="285" class="b">Tasks</text><text x="126" y="302" class="sm">Incremental outcomes, held in spec.md</text>
+      <text x="514" y="285" text-anchor="end" class="b t-transient" font-size="12">TRANSIENT</text>
+
+      <rect class="realised" x="140" y="326" width="360" height="52" rx="6"/>
+      <text x="156" y="351" class="b">Implementation</text><text x="156" y="368" class="sm">The realised outcome</text>
+      <text x="484" y="351" text-anchor="end" class="b t-realised" font-size="12">REALISED</text>
+
+      <text x="320" y="404" text-anchor="middle" class="sm">Several specifications can contribute towards a milestone. Completing one does not necessarily complete it.</text>
+    </svg>
+    <figcaption>Scope narrows from top to bottom. Specification placement is not a sequence: A, B and C have no required order and are not a dependency chain.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="applying">
+  <h2 id="applying">13. Applying these standards<a class="hash" href="#applying" aria-label="Link to this section">#</a></h2>
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>Integrate these principles with existing repository and agent contribution standards rather than treating them as an independent framework.</li>
+      <li>Preserve the distinction between human-and-agent-friendly documentation and concise agent-specific guidance, and maintain cross-references between them.</li>
+      <li>Do not introduce additional documentation structures or process ceremony without establishing their value.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="open">
+  <h2 id="open">Open items<a class="hash" href="#open" aria-label="Link to this section">#</a></h2>
+  <div class="kind open"><span class="label">Open</span>
+    <p>None currently recorded in <code>agentic-project-standards.md</code>.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  // Copy buttons
+  document.querySelectorAll('.codeblock .copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.parentNode.querySelector('pre').innerText;
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var r = document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('pre'));
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        s.removeAllRanges();
+      }
+    });
+  });
+
+  // Mobile contents toggle
+  var toc = document.getElementById('toc');
+  var toggle = toc.querySelector('.toc-toggle');
+  toggle.addEventListener('click', function () {
+    var open = toc.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  toc.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () { toc.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); });
+  });
+
+  // Highlight current section
+  var links = {};
+  toc.querySelectorAll('a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && links[e.target.id]) {
+          Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+          links[e.target.id].setAttribute('aria-current', 'true');
+        }
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
