@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # Conformance checklist
 
 `scripts/audit.py --check` runs the mechanical checks. Do the manual checks by

@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 <!-- Install as docs/agents/autonomous-loop.md without these two comment lines. -->
 # Autonomous loop
 
@@ -22,7 +22,10 @@ The loop is intentionally lightweight and conservative. Prefer meaningful, susta
 - WHEN no task is active, the agent SHALL select the work that most appropriately advances the specification.
 - WHILE executing a task, the agent SHALL operate within the specification's requirements and guiding principles.
 - WHEN understanding evolves, the agent SHALL adapt the task list without changing specification intent.
-- WHEN an iteration concludes, the agent SHALL leave sufficient state and context for a fresh agent to continue.
+- WHERE further detail would aid resumption or understanding, the agent MAY link a task to a task file, and MAY create task files and outcome artefacts that assist future iterations, provided the specification references them.
+- WHEN an iteration concludes, the agent SHALL leave the project space in a state from which the next iteration can resume.
+
+Work in progress is acceptable at the end of an iteration. The repository need not be buildable, passing or committed.
 
 A phase may require multiple iterations. Do not force a transition to conclude an iteration.
 
@@ -64,6 +67,8 @@ Discovering defects during delivery is expected. Delivery challenges the impleme
 - IF no authorised meaningful work remains, THEN the agent SHALL stop and seek human direction.
 
 The agent SHALL NOT silently weaken requirements, expand scope or circumvent established governance.
+
+Requirements are shaped through the human specification process. Tasks shape delivery and are owned by the agent to a considerable degree. The agent SHALL NOT rewrite requirements to make them easier to satisfy.
 
 The workspace carries delivery state. The harness does not maintain a separate task lifecycle, blocker state machine or agent reasoning history.
 

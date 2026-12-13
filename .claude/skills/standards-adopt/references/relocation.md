@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # Discussing and relocating
 
 Relocation is a conversation first and a file operation second. Nothing moves

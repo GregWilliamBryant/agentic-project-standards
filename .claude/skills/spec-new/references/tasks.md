@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # Writing tasks
 
 Tasks live in `spec.md` under `## Tasks`. The spec is the canonical source of
@@ -9,7 +9,9 @@ task state.
 - A stable, specification-scoped identifier: `T1`, `T2`... Identity only. It
   implies no priority, order or dependency.
 - A concise, outcome-oriented statement of a meaningful incremental outcome.
-- A completion state: `- [ ]` or `- [x]`.
+- A lifecycle state, written as a marker: `[ ]` todo, `[P]` in progress, `[C]` code
+  complete, `[X]` done (section 8 of the standard). A task you draft is always `[ ]`.
+  Never mark a task `[P]`, `[C]` or `[X]` when creating a spec.
 - Optionally a link to a supporting task file in `tasks/`.
 
 ## Rules

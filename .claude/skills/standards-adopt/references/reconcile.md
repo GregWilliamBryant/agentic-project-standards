@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # Repeat adoption
 
 Reconcile the repository against the canonical standards bundled with the installed

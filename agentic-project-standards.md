@@ -2,7 +2,7 @@
 
 Foundation standards for agent workflows, projects, skills and resources. Other projects reference these standards rather than restating them.
 
-Status: v0.5 — adds the autonomous loop prompt. Open to review and refinement.
+Status: v0.6 — adds the task lifecycle and delivery verification. Open to review and refinement.
 
 ---
 
@@ -80,11 +80,13 @@ It must contain these sections:
 - **Non-goals** — Outcomes deliberately excluded from the project's scope.
 - **Guiding principles** — Project-specific principles that inform decisions and trade-offs, without duplicating general engineering standards.
 - **Success statement** — A concise narrative describing the desired long-term state when the project succeeds.
-- **Roadmap** — A naturally ordered collection of lightweight milestones describing the anticipated evolution of the project. Milestones live directly within this section.
+- **Roadmap** — The naturally ordered list of milestones describing the anticipated evolution of the project. Each milestone is an entry in this section.
 
 Do not introduce separate roadmap or milestone documents.
 
-## 3. Milestones
+## 3. Roadmap milestones
+
+A milestone is an item in the Roadmap section of `design.md`. The Roadmap is the container and the milestones are its entries. A milestone has no existence outside it.
 
 Format:
 
@@ -175,6 +177,7 @@ and why it matters.
 - Multiple specifications may contribute towards a milestone. Completing a specification does not necessarily complete its milestone.
 - The Outcomes section may initially be empty or indicate that no outcome artefacts have been established.
 - Do not duplicate project-level goals, non-goals or guiding principles within specifications.
+- Task markers and their meanings are defined in section 8.
 
 ## 6. Specification language
 
@@ -206,7 +209,7 @@ Tasks are maintained within `spec.md`. Each task must have:
 
 - A stable, specification-scoped identifier.
 - A concise, outcome-oriented statement.
-- A completion state.
+- A lifecycle state, recorded as a marker.
 - An optional link to a supporting task file.
 
 Standards:
@@ -215,7 +218,30 @@ Standards:
 - Tasks describe meaningful incremental outcomes, not open-ended activities.
 - Where analytical work is required, the task must establish knowledge, resolve uncertainty or produce an actionable outcome that advances specification delivery.
 - Task files are optional. Do not create an independent file for every task.
+- Task files have no prescribed template. Their content is whatever helps the next iteration resume or understand the task.
 - The specification remains the canonical source of task state.
+
+Task lifecycle:
+
+| Marker | State | Meaning |
+| --- | --- | --- |
+| `[ ]` | Todo | Available for selection. |
+| `[P]` | In progress | Implementation is underway. |
+| `[C]` | Code complete | The intended implementation is in place, pending delivery verification. |
+| `[X]` | Done | Delivery and acceptance are satisfied, and changes are committed. |
+
+A task is written as `- [P] T2 — Intended incremental outcome.`
+
+Implementation and delivery:
+
+- A task passes through two phases: implementation (`[P]`) and delivery (`[C]`). A phase may take multiple iterations. Do not force a transition to conclude an iteration.
+- When a task is selected for implementation, the agent marks it `[P]`. When the intended implementation is in place, the agent marks it `[C]`.
+- Code complete means ready for review, not verified correct. The implementation may contain undiscovered defects or be in a non-functional state.
+- Delivery begins in a subsequent iteration with fresh context. It evaluates the implementation holistically against the specification's requirements and guiding principles. It challenges the implementation rather than confirming that code has been written.
+- Where the implementation needs refinement, make proportionate corrections. If substantial implementation work remains, return the task to `[P]`.
+- A task is `[X]` only when acceptance is demonstrably satisfied, and the task's changes are committed to the working branch. The specification's requirements define acceptance.
+- At the end of an iteration that does not complete the task, stage the task's changes.
+- Committing to the working branch is within the specification's autonomy. Pushing remains subject to section 11.
 
 Prefer:
 
@@ -266,24 +292,28 @@ The prompt is a thin, disposable pointer. It holds no knowledge that is not in t
 
 Each iteration should:
 
-1. Read the active `spec.md`.
-2. Consume the relevant project design, engineering standards and agent guidance.
-3. Establish the current repository state.
-4. Discover and consume relevant task files and outcome artefacts.
-5. Reassess the specification holistically.
-6. Determine the most appropriate work to undertake.
-7. Execute and validate meaningful incremental outcomes.
-8. Persist established knowledge and supporting artefacts.
-9. Update task and specification state.
-10. Determine whether the specification requirements have been satisfied.
+1. Read the active `spec.md` and the relevant task state.
+2. Acquire further context as required through applicable rules, skills, guidance and indexed outcomes.
+3. Resume the active task's current phase. If no task is active, select the work that most appropriately advances the specification.
+4. Advance the task: implement towards `[C]`, or deliver towards `[X]` as described in section 8.
+5. Adapt the task list as understanding evolves, without changing specification intent.
+6. Capture meaningful outcomes and promote enduring knowledge as described in section 11.
+7. Leave the project space in a state from which the next iteration can resume.
+8. Determine whether the specification requirements are demonstrably satisfied and enduring knowledge has been promoted. If so, set the specification state to Complete.
 
 Standards:
 
 - Agents may undertake tasks in the order they determine to be most appropriate. Task ordering is guidance, not an execution constraint.
 - Agents may introduce, refine, reorder, consolidate, split or remove tasks as understanding evolves.
+- Agents may link a task to a task file, and create task files and outcome artefacts that assist future iterations, where further detail aids resumption or understanding that was not previously needed. The specification must reference each one.
 - Do not require one task per iteration.
-- Each iteration must leave the repository and specification workspace in a coherent, resumable state.
+- Each iteration must leave the project space in a state from which the next iteration can resume. Work in progress is acceptable. The repository need not be buildable, passing or committed.
 - The agent instance is disposable. The specification workspace retains continuity.
+- While a specification is active, prioritise meaningful progress towards its requirements. Prefer meaningful, sustained iterations over artificially small units of work.
+- If the current approach cannot progress, consider alternative approaches or other meaningful work within the specification.
+- Record any unresolved decision or constraint that affects subsequent delivery in the specification workspace.
+- If no authorised meaningful work remains, stop and seek human direction.
+- The specification workspace carries delivery state. Do not maintain a separate task lifecycle, blocker state machine or agent reasoning history outside it.
 
 ## 11. Completion and autonomy boundaries
 
@@ -291,6 +321,7 @@ Standards:
 - Agents are empowered to make routine engineering decisions, execute tests, validate outcomes and adapt their approach autonomously.
 - Human intervention is exceptional and reserved for genuine blockers, material changes to agreed intent or requirements, and decisions exceeding authorised boundaries.
 - Agents must not silently weaken requirements or modify specification intent to accommodate implementation difficulties.
+- Specification intent and requirements are shaped through the human specification process and remain primarily human-owned. Tasks shape delivery and are owned by the agent to a considerable degree. An agent adapts tasks freely but does not rewrite requirements to make them easier to satisfy.
 - Authorised boundaries: everything inside the specification's scope is autonomous, except that an agent must obtain human approval to:
   - change specification intent or requirements;
   - edit `design.md` goals, non-goals or milestones;
@@ -313,7 +344,7 @@ A contributor or agent should be able to establish the project's purpose, bounda
 
 Express intent at progressively narrower levels of scope:
 
-**Project design → Milestone → Specification → Task → Implementation**
+**Project design → Roadmap → Milestone → Specification → Task → Implementation**
 
 Introduce detail only where it provides value.
 
@@ -327,4 +358,4 @@ A repository retains the knowledge required to continue the project, not the wor
 
 ## Open items
 
-None currently recorded.
+- **Autonomy boundaries.** The operational loop guidance (`/docs/agents/autonomous-loop.md`) defers to the approval boundaries in section 11 and does not restate them. Review those boundaries against how the loop operates in practice, including how much the operational guidance should carry and whether any boundary should be relaxed.
