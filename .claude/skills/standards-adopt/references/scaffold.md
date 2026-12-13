@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # Target structure and scaffolding
 
 The paths are established conventions, not alternatives. Do not introduce

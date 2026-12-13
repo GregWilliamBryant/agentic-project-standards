@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # spec.md template
 
 Replace the bracketed parts. Keep the headings and their order.
@@ -37,6 +37,8 @@ Notes:
 - Link to the Roadmap section and identify the milestone by **name**, not by
   number or state, so the link survives reordering. If a milestone is renamed,
   update the specs that cite it.
+- Task markers are `[ ]` todo, `[P]` in progress, `[C]` code complete and `[X]` done.
+  New specs use `[ ]` only.
 - A task that has a supporting file links it:
   `- [ ] T3 — [Outcome](./tasks/task-name.md).`
 - An outcome entry links the artefact and says why it matters:

@@ -169,7 +169,7 @@ svg .head-no{fill:var(--open)}
       <li><a href="#model">The mental model</a></li>
       <li><a href="#structure">1. Repository structure</a></li>
       <li><a href="#design">2. Project design</a></li>
-      <li><a href="#milestones">3. Milestones</a></li>
+      <li><a href="#milestones">3. Roadmap milestones</a></li>
       <li><a href="#workspace">4. Specification workspace</a></li>
       <li><a href="#spec">5. Specification structure</a></li>
       <li><a href="#language">6. Specification language</a></li>
@@ -190,7 +190,7 @@ svg .head-no{fill:var(--open)}
 <header>
   <h1>Agentic Project Standards</h1>
   <p class="lead">Foundation standards for agent workflows, projects, skills and resources. Other projects reference these standards rather than restating them.</p>
-  <p><span class="chip durable">v0.5 — adds the autonomous loop prompt</span></p>
+  <p><span class="chip durable">v0.6 — adds the task lifecycle and delivery verification</span></p>
 </header>
 
 <section aria-labelledby="reading">
@@ -334,7 +334,7 @@ svg .head-no{fill:var(--open)}
       <li><strong>Non-goals</strong> — Outcomes deliberately excluded from the project's scope.</li>
       <li><strong>Guiding principles</strong> — Project-specific principles that inform decisions and trade-offs, without duplicating general engineering standards.</li>
       <li><strong>Success statement</strong> — A concise narrative describing the desired long-term state when the project succeeds.</li>
-      <li><strong>Roadmap</strong> — A naturally ordered collection of lightweight milestones describing the anticipated evolution of the project. Milestones live directly within this section.</li>
+      <li><strong>Roadmap</strong> — The naturally ordered list of milestones describing the anticipated evolution of the project. Each milestone is an entry in this section.</li>
     </ul>
     <p>Do not introduce separate roadmap or milestone documents.</p>
   </div>
@@ -358,7 +358,8 @@ svg .head-no{fill:var(--open)}
 </section>
 
 <section aria-labelledby="milestones">
-  <h2 id="milestones">3. Milestones<a class="hash" href="#milestones" aria-label="Link to this section">#</a></h2>
+  <h2 id="milestones">3. Roadmap milestones<a class="hash" href="#milestones" aria-label="Link to this section">#</a></h2>
+  <p>A milestone is an item in the Roadmap section of <code>design.md</code>. The Roadmap is the container and the milestones are its entries. A milestone has no existence outside it.</p>
   <p>A milestone states an intended outcome. It points a direction and does not describe how to get there.</p>
   <div class="codeblock">
     <p class="cap">Format</p>
@@ -459,6 +460,7 @@ and why it matters.
       <li>Multiple specifications may contribute towards a milestone. Completing a specification does not necessarily complete its milestone.</li>
       <li>The Outcomes section may initially be empty or indicate that no outcome artefacts have been established.</li>
       <li>Do not duplicate project-level goals, non-goals or guiding principles within specifications.</li>
+      <li>Task markers and their meanings are defined in section 8.</li>
     </ul>
   </div>
 </section>
@@ -535,7 +537,7 @@ and why it matters.
     <ul>
       <li>A stable, specification-scoped identifier.</li>
       <li>A concise, outcome-oriented statement.</li>
-      <li>A completion state.</li>
+      <li>A lifecycle state, recorded as a marker.</li>
       <li>An optional link to a supporting task file.</li>
     </ul>
     <ul>
@@ -543,7 +545,37 @@ and why it matters.
       <li>Tasks describe meaningful incremental outcomes, not open-ended activities.</li>
       <li>Where analytical work is required, the task must establish knowledge, resolve uncertainty or produce an actionable outcome that advances specification delivery.</li>
       <li>Task files are optional. Do not create an independent file for every task.</li>
+      <li>Task files have no prescribed template. Their content is whatever helps the next iteration resume or understand the task.</li>
       <li>The specification remains the canonical source of task state.</li>
+    </ul>
+  </div>
+
+  <h3 id="lifecycle">Task lifecycle<a class="hash" href="#lifecycle" aria-label="Link to this section">#</a></h3>
+  <div class="scroll"><table>
+    <caption class="sr">Task lifecycle markers</caption>
+    <thead><tr><th>Marker</th><th>State</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>[ ]</code></td><td>Todo</td><td>Available for selection.</td></tr>
+      <tr><td><code>[P]</code></td><td>In progress</td><td>Implementation is underway.</td></tr>
+      <tr><td><code>[C]</code></td><td>Code complete</td><td>The intended implementation is in place, pending delivery verification.</td></tr>
+      <tr><td><code>[X]</code></td><td>Done</td><td>Delivery and acceptance are satisfied, and changes are committed.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="kind example"><span class="label">Example</span>
+    <p>A task is written as <code>- [P] T2 — Intended incremental outcome.</code></p>
+  </div>
+
+  <h3 id="delivery">Implementation and delivery<a class="hash" href="#delivery" aria-label="Link to this section">#</a></h3>
+  <div class="kind standard"><span class="label">Standard</span>
+    <ul>
+      <li>A task passes through two phases: implementation (<code>[P]</code>) and delivery (<code>[C]</code>). A phase may take multiple iterations. Do not force a transition to conclude an iteration.</li>
+      <li>When a task is selected for implementation, the agent marks it <code>[P]</code>. When the intended implementation is in place, the agent marks it <code>[C]</code>.</li>
+      <li>Code complete means ready for review, not verified correct. The implementation may contain undiscovered defects or be in a non-functional state.</li>
+      <li>Delivery begins in a subsequent iteration with fresh context. It evaluates the implementation holistically against the specification's requirements and guiding principles. It challenges the implementation rather than confirming that code has been written.</li>
+      <li>Where the implementation needs refinement, make proportionate corrections. If substantial implementation work remains, return the task to <code>[P]</code>.</li>
+      <li>A task is <code>[X]</code> only when acceptance is demonstrably satisfied, and the task's changes are committed to the working branch. The specification's requirements define acceptance.</li>
+      <li>At the end of an iteration that does not complete the task, stage the task's changes.</li>
+      <li>Committing to the working branch is within the specification's autonomy. Pushing remains subject to section 11.</li>
     </ul>
   </div>
   <div class="pair">
@@ -646,38 +678,34 @@ and why it matters.
   </div>
   <p>Each iteration should:</p>
   <ol>
-    <li>Read the active <code>spec.md</code>.</li>
-    <li>Consume the relevant project design, engineering standards and agent guidance.</li>
-    <li>Establish the current repository state.</li>
-    <li>Discover and consume relevant task files and outcome artefacts.</li>
-    <li>Reassess the specification holistically.</li>
-    <li>Determine the most appropriate work to undertake.</li>
-    <li>Execute and validate meaningful incremental outcomes.</li>
-    <li>Persist established knowledge and supporting artefacts.</li>
-    <li>Update task and specification state.</li>
-    <li>Determine whether the specification requirements have been satisfied.</li>
+    <li>Read the active <code>spec.md</code> and the relevant task state.</li>
+    <li>Acquire further context as required through applicable rules, skills, guidance and indexed outcomes.</li>
+    <li>Resume the active task's current phase. If no task is active, select the work that most appropriately advances the specification.</li>
+    <li>Advance the task: implement towards <code>[C]</code>, or deliver towards <code>[X]</code> as described in section 8.</li>
+    <li>Adapt the task list as understanding evolves, without changing specification intent.</li>
+    <li>Capture meaningful outcomes and promote enduring knowledge as described in section 11.</li>
+    <li>Leave the project space in a state from which the next iteration can resume.</li>
+    <li>Determine whether the specification requirements are demonstrably satisfied and enduring knowledge has been promoted. If so, set the specification state to Complete.</li>
   </ol>
 
   <figure>
-    <svg viewBox="0 0 760 640" role="img" aria-labelledby="f4t f4d">
+    <svg viewBox="0 0 760 540" role="img" aria-labelledby="f4t f4d">
       <title id="f4t">Autonomous execution loop</title>
-      <desc id="f4d">Ten steps run in sequence within one iteration. If requirements are not yet satisfied the loop returns to step one. If they are satisfied the specification is complete. A dashed exceptional exit from any step leads to human intervention for genuine blockers, material changes to intent or requirements, or decisions beyond authorised boundaries.</desc>
+      <desc id="f4d">Eight steps run in sequence within one iteration. If requirements are not yet satisfied the loop returns to step one for the next iteration. If they are satisfied the specification is complete. A dashed exceptional exit from any step leads to human intervention for genuine blockers, material changes to intent or requirements, or decisions beyond authorised boundaries.</desc>
       <defs>
         <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
         <marker id="a4n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head-no" d="M0 0L10 5L0 10z"/></marker>
       </defs>
       <!-- steps -->
       <g>
-        <rect class="durable" x="190" y="20" width="340" height="40" rx="6"/><text x="204" y="45" class="b">1</text><text x="230" y="45">Read the active spec.md</text>
-        <rect class="durable" x="190" y="74" width="340" height="40" rx="6"/><text x="204" y="99" class="b">2</text><text x="230" y="99">Consume design, standards, agent guidance</text>
-        <rect class="transient" x="190" y="128" width="340" height="40" rx="6"/><text x="204" y="153" class="b">3</text><text x="230" y="153">Establish current repository state</text>
-        <rect class="transient" x="190" y="182" width="340" height="40" rx="6"/><text x="204" y="207" class="b">4</text><text x="230" y="207">Discover task files and outcome artefacts</text>
-        <rect class="transient" x="190" y="236" width="340" height="40" rx="6"/><text x="204" y="261" class="b">5</text><text x="230" y="261">Reassess the specification holistically</text>
-        <rect class="transient" x="190" y="290" width="340" height="40" rx="6"/><text x="204" y="315" class="b">6</text><text x="230" y="315">Determine the most appropriate work</text>
-        <rect class="realised" x="190" y="344" width="340" height="40" rx="6"/><text x="204" y="369" class="b">7</text><text x="230" y="369">Execute and validate incremental outcomes</text>
-        <rect class="transient" x="190" y="398" width="340" height="40" rx="6"/><text x="204" y="423" class="b">8</text><text x="230" y="423">Persist knowledge and supporting artefacts</text>
-        <rect class="transient" x="190" y="452" width="340" height="40" rx="6"/><text x="204" y="477" class="b">9</text><text x="230" y="477">Update task and specification state</text>
-        <rect class="realised" x="190" y="506" width="340" height="40" rx="6"/><text x="204" y="531" class="b">10</text><text x="230" y="531" class="b">Requirements satisfied?</text>
+        <rect class="durable" x="190" y="20" width="340" height="40" rx="6"/><text x="204" y="45" class="b">1</text><text x="230" y="45">Read the active spec.md and task state</text>
+        <rect class="durable" x="190" y="74" width="340" height="40" rx="6"/><text x="204" y="99" class="b">2</text><text x="230" y="99">Acquire context: rules, skills, guidance, outcomes</text>
+        <rect class="transient" x="190" y="128" width="340" height="40" rx="6"/><text x="204" y="153" class="b">3</text><text x="230" y="153">Resume the active task, or select the work</text>
+        <rect class="realised" x="190" y="182" width="340" height="40" rx="6"/><text x="204" y="207" class="b">4</text><text x="230" y="207">Implement [P] to [C], or deliver [C] to [X]</text>
+        <rect class="transient" x="190" y="236" width="340" height="40" rx="6"/><text x="204" y="261" class="b">5</text><text x="230" y="261">Adapt the task list; intent unchanged</text>
+        <rect class="transient" x="190" y="290" width="340" height="40" rx="6"/><text x="204" y="315" class="b">6</text><text x="230" y="315">Capture outcomes; promote enduring knowledge</text>
+        <rect class="transient" x="190" y="344" width="340" height="40" rx="6"/><text x="204" y="369" class="b">7</text><text x="230" y="369">Leave resumable state for a fresh agent</text>
+        <rect class="realised" x="190" y="398" width="340" height="40" rx="6"/><text x="204" y="423" class="b">8</text><text x="230" y="423" class="b">Requirements satisfied?</text>
       </g>
       <g class="arrow">
         <line class="arrow" x1="360" y1="60" x2="360" y2="72" marker-end="url(#a4)"/>
@@ -687,31 +715,29 @@ and why it matters.
         <line class="arrow" x1="360" y1="276" x2="360" y2="288" marker-end="url(#a4)"/>
         <line class="arrow" x1="360" y1="330" x2="360" y2="342" marker-end="url(#a4)"/>
         <line class="arrow" x1="360" y1="384" x2="360" y2="396" marker-end="url(#a4)"/>
-        <line class="arrow" x1="360" y1="438" x2="360" y2="450" marker-end="url(#a4)"/>
-        <line class="arrow" x1="360" y1="492" x2="360" y2="504" marker-end="url(#a4)"/>
       </g>
       <!-- loop back -->
-      <path class="arrow" d="M530 526 H570 V40 H532" marker-end="url(#a4)"/>
-      <text x="580" y="250" class="sm">Not yet satisfied:</text>
-      <text x="580" y="268" class="sm">next iteration. Order and</text>
-      <text x="580" y="286" class="sm">number of tasks per pass</text>
-      <text x="580" y="304" class="sm">are the agent's choice.</text>
+      <path class="arrow" d="M530 398 H570 V40 H532" marker-end="url(#a4)"/>
+      <text x="580" y="200" class="sm">Not yet satisfied:</text>
+      <text x="580" y="218" class="sm">next iteration. Order and</text>
+      <text x="580" y="236" class="sm">number of tasks per pass</text>
+      <text x="580" y="254" class="sm">are the agent's choice.</text>
       <!-- complete -->
-      <line class="arrow" x1="360" y1="546" x2="360" y2="580" marker-end="url(#a4)"/>
-      <text x="372" y="568" class="sm">Satisfied</text>
-      <rect class="realised" x="240" y="582" width="240" height="38" rx="6"/>
-      <text x="360" y="606" text-anchor="middle" class="b">Specification complete</text>
+      <line class="arrow" x1="360" y1="438" x2="360" y2="472" marker-end="url(#a4)"/>
+      <text x="372" y="460" class="sm">Satisfied</text>
+      <rect class="realised" x="240" y="474" width="240" height="38" rx="6"/>
+      <text x="360" y="498" text-anchor="middle" class="b">Specification complete</text>
       <!-- exceptional exit -->
-      <line class="arrow-no" x1="176" y1="40" x2="176" y2="526"/>
-      <line class="arrow-no" x1="176" y1="290" x2="162" y2="290" marker-end="url(#a4n)"/>
-      <rect x="6" y="226" width="154" height="128" rx="6" fill="var(--open-bg)" stroke="var(--open)" stroke-width="1.5" stroke-dasharray="2 4"/>
-      <text x="14" y="246" class="sm b" style="fill:var(--open)">Exceptional exit</text>
-      <text x="14" y="264" class="sm">Genuine blocker, material</text>
-      <text x="14" y="280" class="sm">change to intent or</text>
-      <text x="14" y="296" class="sm">requirements, or a decision</text>
-      <text x="14" y="312" class="sm">beyond authorised</text>
-      <text x="14" y="328" class="sm">boundaries</text>
-      <text x="14" y="346" class="sm b" style="fill:var(--open)">&#8594; human</text>
+      <line class="arrow-no" x1="176" y1="40" x2="176" y2="418"/>
+      <line class="arrow-no" x1="176" y1="230" x2="162" y2="230" marker-end="url(#a4n)"/>
+      <rect x="6" y="166" width="154" height="128" rx="6" fill="var(--open-bg)" stroke="var(--open)" stroke-width="1.5" stroke-dasharray="2 4"/>
+      <text x="14" y="186" class="sm b" style="fill:var(--open)">Exceptional exit</text>
+      <text x="14" y="204" class="sm">Genuine blocker, material</text>
+      <text x="14" y="220" class="sm">change to intent or</text>
+      <text x="14" y="236" class="sm">requirements, or a decision</text>
+      <text x="14" y="252" class="sm">beyond authorised</text>
+      <text x="14" y="268" class="sm">boundaries</text>
+      <text x="14" y="286" class="sm b" style="fill:var(--open)">&#8594; human</text>
     </svg>
     <figcaption>The loop ends when requirements are satisfied, not when the task list is exhausted. Colour: blue reads durable guidance, amber is local execution state, green is realised work and the completion check.</figcaption>
   </figure>
@@ -720,9 +746,15 @@ and why it matters.
     <ul>
       <li>Agents may undertake tasks in the order they determine to be most appropriate. Task ordering is guidance, not an execution constraint.</li>
       <li>Agents may introduce, refine, reorder, consolidate, split or remove tasks as understanding evolves.</li>
+      <li>Agents may link a task to a task file, and create task files and outcome artefacts that assist future iterations, where further detail aids resumption or understanding that was not previously needed. The specification must reference each one.</li>
       <li>Do not require one task per iteration.</li>
-      <li>Each iteration must leave the repository and specification workspace in a coherent, resumable state.</li>
+      <li>Each iteration must leave the project space in a state from which the next iteration can resume. Work in progress is acceptable. The repository need not be buildable, passing or committed.</li>
       <li>The agent instance is disposable. The specification workspace retains continuity.</li>
+      <li>While a specification is active, prioritise meaningful progress towards its requirements. Prefer meaningful, sustained iterations over artificially small units of work.</li>
+      <li>If the current approach cannot progress, consider alternative approaches or other meaningful work within the specification.</li>
+      <li>Record any unresolved decision or constraint that affects subsequent delivery in the specification workspace.</li>
+      <li>If no authorised meaningful work remains, stop and seek human direction.</li>
+      <li>The specification workspace carries delivery state. Do not maintain a separate task lifecycle, blocker state machine or agent reasoning history outside it.</li>
     </ul>
   </div>
 </section>
@@ -735,6 +767,7 @@ and why it matters.
       <li>Agents are empowered to make routine engineering decisions, execute tests, validate outcomes and adapt their approach autonomously.</li>
       <li>Human intervention is exceptional and reserved for genuine blockers, material changes to agreed intent or requirements, and decisions exceeding authorised boundaries.</li>
       <li>Agents must not silently weaken requirements or modify specification intent to accommodate implementation difficulties.</li>
+      <li>Specification intent and requirements are shaped through the human specification process and remain primarily human-owned. Tasks shape delivery and are owned by the agent to a considerable degree. An agent adapts tasks freely but does not rewrite requirements to make them easier to satisfy.</li>
       <li>Authorised boundaries: everything inside the specification's scope is autonomous, except that an agent must obtain human approval to:
         <ul>
           <li>change specification intent or requirements;</li>
@@ -827,7 +860,7 @@ and why it matters.
   <h2 id="intent">12. Guiding intent<a class="hash" href="#intent" aria-label="Link to this section">#</a></h2>
   <div class="kind standard"><span class="label">Standard</span>
     <p>A contributor or agent should be able to establish the project's purpose, boundaries, ambitions, progress and future direction by reading a single project design document.</p>
-    <p>Express intent at progressively narrower levels of scope: <strong>Project design → Milestone → Specification → Task → Implementation</strong>.</p>
+    <p>Express intent at progressively narrower levels of scope: <strong>Project design → Roadmap → Milestone → Specification → Task → Implementation</strong>.</p>
     <p>Introduce detail only where it provides value.</p>
     <p>A repository retains the knowledge required to continue the project, not the working state of every contributor who has worked on it.</p>
   </div>
@@ -835,13 +868,13 @@ and why it matters.
   <figure>
     <svg viewBox="0 0 640 420" role="img" aria-labelledby="f6t f6d">
       <title id="f6t">Levels of intent</title>
-      <desc id="f6d">Five levels of progressively narrower scope. Project design and milestones are durable. Several specifications can contribute towards one milestone; completing one does not necessarily complete the milestone. Specifications and tasks are transient. Implementation is realised.</desc>
+      <desc id="f6d">Five levels of progressively narrower scope. Project design contains the Roadmap, and milestones are the Roadmap's entries. Project design and milestones are durable. Several specifications can contribute towards one milestone; completing one does not necessarily complete the milestone. Specifications and tasks are transient. Implementation is realised.</desc>
       <rect class="durable" x="20" y="14" width="600" height="56" rx="6"/>
-      <text x="36" y="40" class="b">Project design</text><text x="36" y="58" class="sm">Purpose, boundaries, ambitions, direction</text>
+      <text x="36" y="40" class="b">Project design</text><text x="36" y="58" class="sm">Purpose, boundaries, ambitions, direction. Contains the Roadmap.</text>
       <text x="604" y="40" text-anchor="end" class="b t-durable" font-size="12">DURABLE</text>
 
       <rect class="durable" x="50" y="84" width="540" height="56" rx="6"/>
-      <text x="66" y="110" class="b">Milestone</text><text x="66" y="128" class="sm">Intended outcome. Complete when the outcome is realised.</text>
+      <text x="66" y="110" class="b">Roadmap milestone</text><text x="66" y="128" class="sm">An entry in the Roadmap. Intended outcome; complete when realised.</text>
       <text x="574" y="110" text-anchor="end" class="b t-durable" font-size="12">DURABLE</text>
 
       <rect class="transient" x="80" y="154" width="480" height="92" rx="6"/>
@@ -879,7 +912,9 @@ and why it matters.
 <section aria-labelledby="open">
   <h2 id="open">Open items<a class="hash" href="#open" aria-label="Link to this section">#</a></h2>
   <div class="kind open"><span class="label">Open</span>
-    <p>None currently recorded in <code>agentic-project-standards.md</code>.</p>
+    <ul>
+      <li><strong>Autonomy boundaries.</strong> The operational loop guidance (<code>/docs/agents/autonomous-loop.md</code>) defers to the approval boundaries in section 11 and does not restate them. Review those boundaries against how the loop operates in practice, including how much the operational guidance should carry and whether any boundary should be relaxed.</li>
+    </ul>
   </div>
 </section>
 

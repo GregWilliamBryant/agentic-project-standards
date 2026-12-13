@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # Establishing the initial design file
 
 `docs/project/design.md` is the single document that lets someone understand the

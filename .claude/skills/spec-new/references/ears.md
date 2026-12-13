@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # EARS requirements
 
 EARS (Easy Approach to Requirements Syntax) is required, not optional.

@@ -1,4 +1,4 @@
-<!-- standards-version: v0.5 -->
+<!-- standards-version: v0.6 -->
 # prompt.md template
 
 Write this to `.local/agent/prompt.md`, replacing `<name>` with the specification
@@ -14,9 +14,9 @@ You are one iteration of an autonomous loop. Deliver the active specification.
 Follow `/docs/agents/autonomous-loop.md` for how to run an iteration, and read the
 repository's `AGENTS.md` first.
 
-Final step of every iteration: carry out the promotion check in
-`/docs/agents/autonomous-loop.md`, then record whether the specification's
-requirements are now satisfied.
+Final step of every iteration: promote any enduring knowledge as described under
+"Knowledge and outcomes" in `/docs/agents/autonomous-loop.md`, then record whether
+the specification's requirements are now satisfied.
 ```
 
 Notes:
