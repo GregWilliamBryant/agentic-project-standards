@@ -2,75 +2,96 @@
 <!-- Install as docs/agents/autonomous-loop.md without these two comment lines. -->
 # Autonomous loop
 
-How an agent runs one iteration of autonomous delivery. `.local/agent/prompt.md`
-names the active specification and points here.
+How an agent executes an iteration of autonomous delivery. `.local/agent/prompt.md` identifies the active specification and points here.
 
-The full standard is `/docs/standards/agentic-project-standards.md`. Section
-numbers below follow it.
+The canonical standard is `/docs/standards/agentic-project-standards.md`, particularly sections 8–11.
+
+## Operating principles
 
 The specification workspace carries continuity. The agent instance is disposable.
-Deliver the active specification. Do not mechanically process its task list.
 
-## One iteration
+Deliver the specification, not mechanically process its task list. The specification governs requirements, acceptance, scope, guiding principles and proportionality. Rules determine applicable standards. Skills provide specialist behaviours.
 
-1. Read the active `spec.md`.
-2. Read the relevant project design (`/docs/project/design.md`), engineering
-   standards (`/docs/standards/`) and agent guidance (`AGENTS.md`,
-   `/docs/agents/`, and the nearest nested `AGENTS.md`).
-3. Establish the current repository state.
-4. Discover and read relevant task files and outcome artefacts. Use the Outcomes
-   index in `spec.md`. Do not load every artefact for every task.
-5. Reassess the specification holistically.
-6. Decide the most appropriate work to do.
-7. Execute and validate meaningful incremental outcomes.
-8. Persist established knowledge and supporting artefacts.
-9. Update task and specification state in `spec.md`.
-10. Decide whether the specification requirements are satisfied.
+The loop is intentionally lightweight and conservative. Prefer meaningful, sustained iterations over artificially small units of work. Fresh context provides a different engineering perspective.
 
-Task order is guidance. Add, refine, reorder, consolidate, split or remove tasks
-as understanding grows. One task per iteration is not required. Leave the
-repository and workspace coherent and resumable at the end of every iteration.
+## Iteration (section 10)
 
-## Completion
+- WHEN an iteration begins, the agent SHALL read the active specification and relevant task state.
+- WHEN additional context is required, the agent SHALL acquire it through applicable rules, skills, guidance and indexed outcomes.
+- WHEN a task is active, the agent SHALL resume its current phase.
+- WHEN no task is active, the agent SHALL select the work that most appropriately advances the specification.
+- WHILE executing a task, the agent SHALL operate within the specification's requirements and guiding principles.
+- WHEN understanding evolves, the agent SHALL adapt the task list without changing specification intent.
+- WHEN an iteration concludes, the agent SHALL leave sufficient state and context for a fresh agent to continue.
 
-A specification is complete when its requirements are demonstrably satisfied, not
-when the task list is exhausted. Set `**State:** Complete` only then.
+A phase may require multiple iterations. Do not force a transition to conclude an iteration.
 
-## Decide for yourself
+## Task lifecycle (section 8)
 
-Make routine engineering decisions, run tests, validate outcomes and adapt your
-approach. Do not silently weaken requirements or change specification intent to
-get around a difficulty.
-
-## Ask a human before you
-
-- change specification intent or requirements;
-- edit `design.md` goals, non-goals or milestones;
-- take actions outside the repository, or irreversible ones such as pushing,
-  publishing or deleting data;
-- add new external dependencies or services;
-- make changes with security, credential or cost implications.
-
-When blocked, record the blocker and the question in `spec.md` and stop. Human
-intervention is for genuine blockers, material changes to agreed intent, and
-decisions beyond these boundaries.
-
-## Promotion check
-
-Enduring knowledge must not stay only in the workspace. Promote it as soon as it
-is established, and check again before declaring the specification complete.
-
-| Knowledge | Goes to |
+| State | Meaning |
 | --- | --- |
-| Change to project intent | `/docs/project/design.md` (needs human approval for goals, non-goals, milestones) |
-| Engineering convention or technical decision | `/docs/standards/` |
+| `[ ]` | Todo — available for selection. |
+| `[P]` | In Progress — implementation is underway. |
+| `[C]` | Code Complete — intended implementation is in place, pending delivery verification. |
+| `[X]` | Done — delivery and acceptance are satisfied, and changes committed. |
+
+### Implementation — `[P]`
+
+- WHEN a task is selected for implementation, the agent SHALL mark it `[P]`.
+- WHILE a task is `[P]`, the agent SHALL advance its implementation against the specification.
+- WHILE implementing, the agent SHALL use established dependencies and patterns unless directed otherwise by the specification.
+- WHEN the intended implementation is in place, the agent SHALL transition the task to `[C]`.
+- WHEN an implementation iteration concludes, the agent SHALL stage its task changes.
+
+Red-green-refactor remains appropriate within implementation. Code Complete represents readiness for review, not verified correctness. The implementation may contain undiscovered defects or be in a non-functional state. Delivery begins in a subsequent iteration with fresh context.
+
+### Delivery — `[C]`
+
+- WHILE a task is `[C]`, the agent SHALL evaluate the implementation holistically against the specification's requirements and guiding principles.
+- WHEN the implementation requires refinement, the agent SHALL make proportionate corrections.
+- IF substantial implementation work remains, THEN the agent SHALL return the task to `[P]`.
+- WHEN a delivery iteration concludes without satisfying acceptance, the agent SHALL stage its task changes.
+- WHEN acceptance is demonstrably satisfied, the agent SHALL commit the task's changes to the working branch and mark the task `[X]`.
+
+Discovering defects during delivery is expected. Delivery challenges the implementation rather than simply confirming that code has been written. The requirements define acceptance.
+
+## Continuity and progression (sections 10–11)
+
+- WHILE a specification is active, the agent SHALL prioritise meaningful progress towards its requirements.
+- WHEN a phase requires further work, the agent SHALL retain the appropriate task state for subsequent iterations.
+- IF the current approach cannot progress, THEN the agent SHALL consider alternative approaches or other meaningful work within the specification.
+- IF an unresolved decision or constraint affects subsequent delivery, THEN the agent SHALL record it in the specification workspace.
+- IF no authorised meaningful work remains, THEN the agent SHALL stop and seek human direction.
+
+The agent SHALL NOT silently weaken requirements, expand scope or circumvent established governance.
+
+The workspace carries delivery state. The harness does not maintain a separate task lifecycle, blocker state machine or agent reasoning history.
+
+## Knowledge and outcomes (sections 9 and 11)
+
+Knowledge capture and promotion are governed by applicable rules and skills.
+
+- WHEN a meaningful outcome is established, the agent SHALL capture it where it supports current or subsequent delivery.
+- WHEN a workspace outcome is created, the agent SHALL reference it from the specification.
+- WHEN enduring knowledge is established, the agent SHALL promote it to the appropriate durable location.
+
+| Knowledge | Destination |
+| --- | --- |
+| Project intent | `/docs/project/design.md`, subject to established approval boundaries |
+| Engineering conventions and technical decisions | `/docs/standards/` |
 | General agent operating guidance | `/docs/agents/` |
-| Precise knowledge about one part of the repository | The nearest `AGENTS.md` in that directory, with a thin `CLAUDE.md` pointer beside it |
-| Fits none of these | Stays in the workspace |
+| Localised repository knowledge | Nearest applicable `AGENTS.md`, with a thin `CLAUDE.md` pointer |
+| Specification-specific knowledge and evidence | Specification workspace |
 
-Rules:
+The agent SHALL NOT duplicate knowledge adequately expressed by code, tests or durable documentation.
 
-- Durable documentation must never depend on `.local/`. Do not link to it.
-- It must be possible to delete all of `.local/` and lose no canonical knowledge.
-- Where an outcome is already expressed by code, tests or durable docs, do not
-  duplicate it.
+Durable documentation SHALL NOT depend on `.local/`.
+
+## Specification completion (section 11)
+
+- WHEN the specification appears complete, the agent SHALL evaluate its requirements holistically.
+- WHEN assessing completion, the agent SHALL verify that enduring knowledge has been promoted.
+- IF any requirement remains unsatisfied, THEN the specification SHALL remain active.
+- WHEN all requirements are demonstrably satisfied and enduring knowledge has been promoted, the agent SHALL set `**State:** Complete`.
+
+Specification completion is determined by requirement satisfaction, not task exhaustion.

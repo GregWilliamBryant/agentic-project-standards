@@ -1,13 +1,13 @@
 ---
 name: standards-adopt
-description: Adopt the agentic project standards in a repository through a full, conversational audit and restructure. Audits every existing doc, rule, agent file, roadmap and task list; categorises where each belongs and relocates it; discusses major moves and folds with the user; highlights problem spots; helps establish docs/project/design.md; rebuilds specifications from scattered task files; installs the standards, the loop guidance and the AGENTS.md/CLAUDE.md pointers. Also scaffolds an empty repo. Use when setting up, adopting, migrating, auditing or checking a repo against the standards.
+description: Adopt or renew agentic project standards in a repository. Determines whether to scaffold a greenfield repo, migrate an existing repo, reconcile a previous adoption against the bundled canonical standards, or check current conformance. Preserves project knowledge and execution continuity; installs and verifies standards and derived agent guidance. Use for initial adoption, repeat adoption, upgrades, migration and conformance audits.
 ---
 
 # standards-adopt
 
-A full audit and guided restructure. It is a conversation: audit, discuss, then
-change. A big repo takes several sessions, so each phase ends at a stable point you
-can stop at.
+Adoption is an ongoing conformance capability, not a one-off restructure.
+Use the bundled canonical standards and derived guidance as the target. Match the
+scope of audit and reconciliation to the repository's current state.
 
 Scripts (read-only), run from the repo root:
 
@@ -40,9 +40,21 @@ Each phase has a reference file with the detail. Read it when you start the phas
 
 ### 0. Orient
 
-Run `--inventory`. Its last line says whether the repo is greenfield. Ask what the
-user wants: a full adoption, or only to see where the repo stands (then run the
-audit, report, and stop). For a greenfield repo skip to phase 2 and then phase 5.
+Run `--inventory` and inspect the installed standards, design and loop guidance.
+WHEN the user requests an audit only, report findings without changing files.
+Otherwise determine the appropriate approach from the evidence:
+
+| Repository state | Approach |
+| --- | --- |
+| Greenfield | Establish design and scaffold (phases 2 and 5). |
+| Existing, unadopted | Audit and migrate existing knowledge (phases 1–5). |
+| Previously adopted, outdated | Follow [references/reconcile.md](references/reconcile.md). |
+| Previously adopted, current | Follow the same reconciliation procedure; check for drift and change only what is needed. |
+
+Treat partial adoption according to the structures and knowledge actually present.
+Do not recreate an established design or repeat a full migration merely because
+the installed standards are missing or outdated. Expand the audit only where
+evidence warrants it.
 
 ### 1. Audit
 
@@ -84,9 +96,10 @@ write `prompt.md`; that is `spec-set`.
   [assets/agentic-project-standards.md](assets/agentic-project-standards.md). If
   one exists and differs, show the difference and replace it only with approval.
   Do not hand-edit it.
-- Install `docs/agents/autonomous-loop.md` from
+- Install or refresh `docs/agents/autonomous-loop.md` from
   [references/autonomous-loop.md](references/autonomous-loop.md) (without the
-  leading comment lines).
+  leading comment lines). Compare before replacing; preserve any unique local
+  knowledge in the appropriate durable location with approval.
 - Make the root `AGENTS.md` a concise index linking onward, and each `CLAUDE.md`
   a thin pointer ([references/scaffold.md](references/scaffold.md)).
 - Ensure `.local/` is in `.gitignore`.
@@ -96,9 +109,11 @@ write `prompt.md`; that is `spec-set`.
 
 ### 6. Report
 
-State what moved, merged, split and was deleted; what stayed and why; links
-rewired; specs created; failures that remain; and what to do next (choose a spec
-and run `spec-set`). Offer to commit, group by group.
+State the adoption approach, previous and target standards versions, changes
+made, knowledge preserved, any unresolved differences and conformance results.
+For initial adoption, also report moves, merges, deletions and specs created.
+For repeat adoption, report whether the active specification was preserved and
+whether no changes were needed. Offer to commit only when changes exist.
 
 ## Greenfield
 

@@ -123,3 +123,7 @@ by hand. The asset's version is the first line stating `Status: vX.Y`.
 Copy [autonomous-loop.md](autonomous-loop.md) to
 `docs/agents/autonomous-loop.md`, without the leading HTML comments. Link it from
 root `AGENTS.md`.
+
+On repeat adoption compare both managed files against their bundled sources.
+Replace only differing files after approval; preserve unique local knowledge
+before replacement. See [reconcile.md](reconcile.md).
