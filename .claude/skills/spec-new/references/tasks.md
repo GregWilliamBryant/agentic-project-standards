@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 # Writing tasks
 
 Tasks live in `spec.md` under `## Tasks`. The spec is the canonical source of

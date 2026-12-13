@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 # spec.md template
 
 Replace the bracketed parts. Keep the headings and their order.
