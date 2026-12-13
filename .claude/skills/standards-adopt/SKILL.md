@@ -1,107 +1,107 @@
 ---
 name: standards-adopt
-description: Bring a repository into line with the agentic project standards (docs/project/design.md, AGENTS.md with CLAUDE.md pointers, docs/standards and docs/agents, .local/specs and .local/agent/prompt.md). Scaffolds an empty repo, or audits an existing one and strongly pushes a restructure, finding old docs, rules, agent files, roadmaps and TODOs that need to be moved, merged or rewired. Use when setting up, adopting, migrating, auditing or checking a repo against the standards.
+description: Adopt the agentic project standards in a repository through a full, conversational audit and restructure. Audits every existing doc, rule, agent file, roadmap and task list; categorises where each belongs and relocates it; discusses major moves and folds with the user; highlights problem spots; helps establish docs/project/design.md; rebuilds specifications from scattered task files; installs the standards, the loop guidance and the AGENTS.md/CLAUDE.md pointers. Also scaffolds an empty repo. Use when setting up, adopting, migrating, auditing or checking a repo against the standards.
 ---
 
 # standards-adopt
 
-One skill for setup and migration. The repository's state picks the path.
+A full audit and guided restructure. It is a conversation: audit, discuss, then
+change. A big repo takes several sessions, so each phase ends at a stable point you
+can stop at.
 
-Run the bundled script from the target repo root (or pass the path). It is
-read-only:
+Scripts (read-only), run from the repo root:
 
 ```
-python3 <skill-dir>/scripts/audit.py . --inventory
-python3 <skill-dir>/scripts/audit.py . --check
+python3 <skill-dir>/scripts/audit.py . --inventory   # what exists
+python3 <skill-dir>/scripts/audit.py . --problems    # dangling links, duplicates, orphans...
+python3 <skill-dir>/scripts/audit.py . --tasks       # where tasks and plans live
+python3 <skill-dir>/scripts/audit.py . --check       # conformance (S1-S16)
 ```
 
-## 1. Detect
+## Ground rules
 
-Run `--inventory`. The last line says whether the repo is greenfield.
+- **Audit before acting, discuss before changing.** Nothing moves, merges, is
+  rewritten or deleted until the user has agreed to that change.
+- **Push toward restructure.** The default is to move things to where the standard
+  puts them. "Keep" needs a reason, and you challenge weak ones.
+- **Major changes are discussed one at a time**; routine moves are batched.
+- **The user owns the project's intent.** Goals, non-goals and milestones are
+  drafts they confirm. Do not invent them.
+- Follow the standard as written. Do not add structures or ceremony it does not
+  define. Durable docs never depend on `.local/`.
+- Never commit or push unless asked. Anything irreversible or outside the repo
+  needs approval.
+- Keep a decision log in the conversation (see
+  [references/relocation.md](references/relocation.md)).
 
-- **Greenfield** (no instruction files, no `docs/`): go to step 2.
-- **Existing**: go to step 3.
+## Phases
 
-If the user only wants to know where a repo stands, run `--check`, report the
-result, and stop.
+Each phase has a reference file with the detail. Read it when you start the phase.
 
-## 2. Greenfield: scaffold
+### 0. Orient
 
-Follow [references/scaffold.md](references/scaffold.md):
+Run `--inventory`. Its last line says whether the repo is greenfield. Ask what the
+user wants: a full adoption, or only to see where the repo stands (then run the
+audit, report, and stop). For a greenfield repo skip to phase 2 and then phase 5.
 
-1. Root `AGENTS.md` and a thin `CLAUDE.md` pointer.
-2. `docs/project/design.md` with all six sections. Ask the user for the Context,
-   Goals, Non-goals, Guiding principles, Success statement and first milestones.
-   Do not invent them. If they are not ready, write the headings with a
-   `To be confirmed` line and say so.
-3. `docs/standards/` and `docs/agents/`, only with content they hold.
-4. `docs/standards/agentic-project-standards.md`, a verbatim copy of
-   [assets/agentic-project-standards.md](assets/agentic-project-standards.md).
-5. `docs/agents/autonomous-loop.md` from
-   [references/autonomous-loop.md](references/autonomous-loop.md).
-6. `.local/` in `.gitignore`.
+### 1. Audit
 
-Go to step 7.
+Follow [references/audit.md](references/audit.md). Run all four passes, read the
+files, categorise every part by destination
+([references/classification.md](references/classification.md)), and present the
+audit report: summary, where things are versus where they should sit, ranked
+problem spots, the major changes, what you did not check, and a suggested order.
+Then stop and discuss. Ask what to leave alone and what the user knows that the
+files do not say.
 
-## 3. Existing: classify
+### 2. Design file
 
-Read every file the inventory lists, and the files it flags as competing
-structures. Classify each part using
-[references/classification.md](references/classification.md): a destination and
-an action (move, merge, rewrite, delete, keep).
+Follow [references/design-bootstrap.md](references/design-bootstrap.md). Mine the
+existing material, interview the user section by section, draft the milestones from
+old roadmaps, and iterate until they approve. Write `docs/project/design.md` only
+then. Skeleton: [references/scaffold.md](references/scaffold.md).
 
-**Push the restructure.** The default is to move. Treat "keep" as needing a
-reason, and challenge it. The main targets are rules and guidance scattered
-across tool-specific files (`CLAUDE.md`, `.cursorrules`, `.claude/rules`,
-`.github/copilot-instructions.md`, agent definitions), plans and roadmaps outside
-`design.md`, and local state in a layout the standard does not define. Each fact
-gets one home.
+### 3. Relocate
 
-## 4. Present the plan, then wait
+Follow [references/relocation.md](references/relocation.md). Sort the changes into
+major, routine and leave-alone. Discuss each major change with the user and record
+the decision. Then apply group by group: `git mv`, move content verbatim,
+reduce or remove old files, rewire every inbound reference, and show an accounting
+for every split or fold. Re-run `--problems` after each group.
 
-Show one table:
+### 4. Tasks into specs
 
-| File or part | Finding | Destination | Action | Reason (for keep) |
+Follow [references/task-consolidation.md](references/task-consolidation.md). Find
+every task and plan source, separate live from history, propose how the live work
+clusters into specifications, rebuild each with the user (intent, EARS
+requirements, outcome-oriented tasks, outcomes), create them with the `spec-new`
+procedure, retire the old sources, and walk the user through the new flow. Do not
+write `prompt.md`; that is `spec-set`.
 
-Then list:
+### 5. Install and verify
 
-- links and references that need rewiring (grep for each old path);
-- files to be deleted, and what absorbs their content;
-- drafts for `design.md` goals, non-goals and milestones, marked as proposals;
-- tool files that stay, and what they will point at.
-
-**Do not move, rewrite or delete anything before the user approves the plan.**
-Take edits to the plan, then apply.
-
-## 5. Apply
-
-- Use `git mv` where the repo is a git repo, so history follows.
-- Move content, then rewrite the old file to a pointer or remove it, as planned.
-- Rewire every inbound reference you recorded. No dangling links.
 - Install `docs/standards/agentic-project-standards.md` as a verbatim copy of
-  the bundled asset. If one already exists and differs, show the difference and
-  replace it only with approval. Do not hand-edit the installed copy.
-- Install `docs/agents/autonomous-loop.md`. Link both from root `AGENTS.md`.
-- Ensure `.local/` is ignored.
-- Convert in-flight plans and TODOs into specs by following the `spec-new` skill's
-  procedure. Do not create `.local/` content by hand.
-- Never edit goals, non-goals or milestones beyond what the user approved.
-- Do not commit or push unless asked.
+  [assets/agentic-project-standards.md](assets/agentic-project-standards.md). If
+  one exists and differs, show the difference and replace it only with approval.
+  Do not hand-edit it.
+- Install `docs/agents/autonomous-loop.md` from
+  [references/autonomous-loop.md](references/autonomous-loop.md) (without the
+  leading comment lines).
+- Make the root `AGENTS.md` a concise index linking onward, and each `CLAUDE.md`
+  a thin pointer ([references/scaffold.md](references/scaffold.md)).
+- Ensure `.local/` is in `.gitignore`.
+- Run `--check` and fix every FAIL. Explain each WARN or record a reason. Then work
+  through the manual checks in
+  [references/conformance.md](references/conformance.md).
 
-## 7. Verify
+### 6. Report
 
-Run `--check`. Fix every FAIL. Explain each WARN or leave it with a recorded
-reason. Then work through the manual checks in
-[references/conformance.md](references/conformance.md).
+State what moved, merged, split and was deleted; what stayed and why; links
+rewired; specs created; failures that remain; and what to do next (choose a spec
+and run `spec-set`). Offer to commit, group by group.
 
-## 8. Report
+## Greenfield
 
-State what moved, merged and was deleted; what stayed and why; links rewired;
-remaining failures; and next steps (usually `spec-new`, then `spec-set`).
-
-## Rules
-
-- Follow the standard as written. Do not introduce documentation structures or
-  process ceremony without establishing their value.
-- Durable docs never depend on `.local/`.
-- Anything irreversible or outside the repository needs user approval.
+With nothing to audit, run phase 2 (design file, with the user), then phase 5. The
+scaffold in [references/scaffold.md](references/scaffold.md) shows the target.
+Create `.local/` content only through `spec-new` and `spec-set`.

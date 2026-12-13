@@ -2,7 +2,10 @@
 """Inventory and conformance audit for the agentic project standards.
 
   audit.py [repo] --inventory   list instruction-bearing files to classify
-  audit.py [repo] --check       run mechanical conformance checks (S1-S14)
+  audit.py [repo] --problems    problem spots: dangling links, duplicated text,
+                                oversized, orphaned, stale-named and double-entry docs
+  audit.py [repo] --tasks       files holding tasks, plans or roadmaps (incl. .local/)
+  audit.py [repo] --check       run mechanical conformance checks (S1-S16)
 
 Read-only. Exit status of --check is 1 if any check FAILs.
 """
@@ -29,11 +32,12 @@ STATES = {"Todo", "In progress", "Complete"}
 SPEC_SECTIONS = ["Intent", "Requirements", "Tasks", "Outcomes"]
 
 
-def tracked_files(root):
+def tracked_files(root, include_local=False):
     """Every non-skipped file, relative posix path."""
+    skip = SKIP_DIRS - {".local"} if include_local else SKIP_DIRS
     out = []
     for dp, dn, fn in os.walk(root):
-        dn[:] = [d for d in dn if d not in SKIP_DIRS]
+        dn[:] = [d for d in dn if d not in skip]
         for f in fn:
             out.append(Path(dp, f).relative_to(root).as_posix())
     return sorted(out)
@@ -88,6 +92,106 @@ def inventory(root):
         for p in sorted((root / ".local").iterdir()):
             print(f".local/{p.name}" + ("/" if p.is_dir() else ""))
     print(f"\n# Greenfield? {'yes' if len(seen) == 0 and not (root / 'docs').exists() else 'no'}")
+
+
+
+LINK_RE = re.compile(r"(?<!\!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+STALE_RE = re.compile(r"(^|[-_.])(old|deprecated|legacy|backup|bak|wip|draft|obsolete|copy|v\d+)([-_.]|$)", re.I)
+
+
+def strip_code(text):
+    return re.sub(r"```.*?```", "", text, flags=re.S)
+
+
+def problems(root):
+    files = [f for f in tracked_files(root) if f.endswith(".md")]
+    texts = {f: read(root / f) for f in files}
+
+    print("# Dangling links (relative links whose target does not exist)")
+    n = 0
+    targets = set()
+    for f, t in texts.items():
+        for i, line in enumerate(strip_code(t).splitlines(), 1):
+            for m in LINK_RE.finditer(line):
+                href = m.group(1).split("#")[0]
+                if not href or re.match(r"^[a-z]+:", href) or href.startswith("mailto:"):
+                    continue
+                base = root if href.startswith("/") else (root / f).parent
+                tgt = (base / href.lstrip("/")).resolve()
+                try:
+                    targets.add(tgt.relative_to(root).as_posix())
+                except ValueError:
+                    pass
+                if not tgt.exists():
+                    n += 1
+                    print(f"{f}: -> {m.group(1)}")
+    print(f"({n} found)\n")
+
+    print("# Duplicated text (same paragraph in more than one file)")
+    seen = {}
+    for f, t in texts.items():
+        for para in re.split(r"\n\s*\n", strip_code(t)):
+            norm = re.sub(r"\s+", " ", para).strip().lower()
+            if len(norm) >= 160 and not norm.startswith(("|", "#")):
+                seen.setdefault(norm, set()).add(f)
+    dupes = [(sorted(v), k) for k, v in seen.items() if len(v) > 1]
+    for fs, k in dupes[:30]:
+        print(f"{' = '.join(fs)}\n    \"{k[:100]}...\"")
+    print(f"({len(dupes)} duplicated paragraphs)\n")
+
+    print("# Oversized instruction or doc files (over 400 lines; consider splitting)")
+    for f, t in texts.items():
+        if len(t.splitlines()) > 400:
+            print(f"{f}\t{len(t.splitlines())} lines")
+    print()
+
+    print("# Orphaned docs (under docs/ or .agent*/ and never linked from another markdown file)")
+    for f in files:
+        if (f.startswith(("docs/", ".agent")) and f not in targets
+                and Path(f).name.lower() not in {"readme.md", "index.md"}):
+            print(f)
+    print()
+
+    print("# Stale-looking names")
+    for f in tracked_files(root):
+        if matches(f, INSTRUCTION_GLOBS + COMPETING_GLOBS) and STALE_RE.search(Path(f).stem):
+            print(f)
+    print()
+
+    print("# Double entry points (instruction content split across tool files)")
+    cm, am = root / "CLAUDE.md", root / "AGENTS.md"
+    if cm.is_file() and am.is_file() and not is_pointer(read(cm)):
+        print(f"CLAUDE.md ({len(read(cm).splitlines())} lines) and AGENTS.md "
+              f"({len(read(am).splitlines())} lines) both hold content")
+    for f in files:
+        if f.endswith("/CLAUDE.md") and not is_pointer(read(root / f)):
+            print(f"{f} is not a pointer")
+    for f in tracked_files(root):
+        if matches(f, [".cursorrules", ".windsurfrules", ".cursor/rules/*",
+                       ".github/copilot-instructions.md", "GEMINI.md"]):
+            print(f"{f} holds tool-specific rules ({len(read(root / f).splitlines())} lines)")
+    print("\nNot detectable here (read for these): contradictions between docs, "
+          "claims that no longer match the code, rules nobody follows.")
+
+
+def tasks(root):
+    print("# Files holding tasks, plans or roadmaps (incl. .local/)")
+    print("path\topen\tdone\tmatched headings")
+    head_re = re.compile(r"^#{1,4}\s*(.*\b(todo|to-do|tasks?|plan|roadmap|backlog|milestones?|next steps)\b.*)$", re.I)
+    rows = []
+    for f in tracked_files(root, include_local=True):
+        if not (is_doc(f) or f.endswith(".json")):
+            continue
+        t = read(root / f)
+        op = len(re.findall(r"^\s*[-*]\s+\[ \]", t, re.M))
+        dn = len(re.findall(r"^\s*[-*]\s+\[[xX]\]", t, re.M))
+        heads = [m.group(1).strip()[:40] for m in head_re.finditer(t)][:4]
+        named = matches(f, COMPETING_GLOBS)
+        if op + dn >= 2 or heads or named:
+            rows.append((f, op, dn, heads))
+    for f, op, dn, heads in rows:
+        print(f"{f}\t{op}\t{dn}\t{'; '.join(heads)}")
+    print(f"\n({len(rows)} files). Read each before deciding which spec its tasks belong to.")
 
 
 class Results:
@@ -229,12 +333,21 @@ def main():
     ap.add_argument("repo", nargs="?", default=".")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--inventory", action="store_true")
+    g.add_argument("--problems", action="store_true")
+    g.add_argument("--tasks", action="store_true")
     g.add_argument("--check", action="store_true")
     a = ap.parse_args()
     root = Path(a.repo).resolve()
     if not root.is_dir():
         sys.exit(f"not a directory: {root}")
-    inventory(root) if a.inventory else check(root)
+    if a.inventory:
+        inventory(root)
+    elif a.problems:
+        problems(root)
+    elif a.tasks:
+        tasks(root)
+    else:
+        check(root)
 
 
 main()

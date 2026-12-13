@@ -34,13 +34,22 @@ where it is needs a stated reason.
 | `docs/architecture/*`, `docs/adr/*` | Technical decisions to `docs/standards/` (or keep as durable docs, linked from the standards); no dependence on `.local/` |
 | `CONTRIBUTING.md`, `README.md` | Keep for humans. Move agent-only rules out; link to `AGENTS.md`. Do not duplicate |
 
+## Splitting
+
+One file often holds several destinations. Classify the **parts**, not the file.
+How to present a split, handle sections that fit two places, and account for every
+section afterwards is in [relocation.md](relocation.md). Content moves verbatim by
+default; rewording is flagged.
+
 ## Procedure for each file
 
-1. Read it. Split it by topic, since one file often holds several destinations.
-2. Assign each part a destination from the table.
+1. Read it. Split it by topic into sections (heading and line range).
+2. Assign each section a destination from the table.
 3. Choose an action: **move**, **merge**, **rewrite** (reduce to a pointer),
    **delete**, or **keep** (with a one-line reason).
 4. Note every inbound reference (grep for the old path) so links can be rewired.
+5. Put sections that fit more than one destination on the "needs your decision"
+   list with a recommendation.
 
 ## Pushing the restructure
 

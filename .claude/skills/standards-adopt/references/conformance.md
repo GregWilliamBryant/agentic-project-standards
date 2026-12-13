@@ -34,7 +34,16 @@ reading.
 - Requirements use EARS and are independently verifiable; tasks are
   outcome-oriented.
 - Nothing durable would be lost by deleting `.local/`.
-- Old rule files were reduced to pointers or removed, and no link is dangling.
+- Old rule files were reduced to pointers or removed, and no link is dangling
+  (`--problems` shows zero dangling links that the migration caused).
+- Every section of every split or folded file is accounted for: at a named
+  destination, or deliberately dropped with a reason.
+- Old task and plan sources were retired or reduced to pointers, and no running
+  tool still reads one that was removed.
+- Duplicated agent definitions and rules were resolved to one owner, or the
+  duplication was a recorded decision.
+- The user has read and approved `design.md`, including goals, non-goals and
+  milestones.
 
 A repository adopts the standard when every mechanical check passes or has a
 recorded reason, and the manual checks hold.
