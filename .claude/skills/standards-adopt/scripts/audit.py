@@ -183,7 +183,7 @@ def tasks(root):
         if not (is_doc(f) or f.endswith(".json")):
             continue
         t = read(root / f)
-        op = len(re.findall(r"^\s*[-*]\s+\[ \]", t, re.M))
+        op = len(re.findall(r"^\s*[-*]\s+\[[ PC]\]", t, re.M))
         dn = len(re.findall(r"^\s*[-*]\s+\[[xX]\]", t, re.M))
         heads = [m.group(1).strip()[:40] for m in head_re.finditer(t)][:4]
         named = matches(f, COMPETING_GLOBS)
@@ -249,8 +249,16 @@ def check(root):
                ("no milestones in Roadmap" if not ms_lines else f"{len(ms_lines)} milestones well-formed"))
 
     r.line("S6", "PASS" if local_ignored(root) else "FAIL", ".local/ excluded from version control")
-    r.line("S7", "PASS" if (root / "docs/agents/autonomous-loop.md").is_file() else "FAIL",
-           "docs/agents/autonomous-loop.md exists")
+    loop = root / "docs/agents/autonomous-loop.md"
+    reference = Path(__file__).resolve().parent.parent / "references/autonomous-loop.md"
+    if not loop.is_file() or not reference.is_file():
+        r.line("S7", "FAIL", "installed loop guidance or bundled reference missing")
+    else:
+        expected = re.sub(r"\A(?:<!--[^\n]*-->\n)+", "", read(reference))
+        same = read(loop) == expected
+        r.line("S7", "PASS" if same else "FAIL",
+               "installed loop guidance matches bundled reference" if same else
+               "installed loop guidance differs from bundled reference; reconcile with standards-adopt")
 
     inst = root / "docs/standards/agentic-project-standards.md"
     bundled = Path(__file__).resolve().parent.parent / "assets/agentic-project-standards.md"
@@ -259,7 +267,7 @@ def check(root):
     if inst.is_file() and bundled.is_file():
         same = read(inst) == read(bundled)
         ver = lambda t: (re.search(r"^Status: (v[\d.]+)", t, re.M) or [None, "?"])[1]
-        r.line("S16", "PASS" if same else "WARN",
+        r.line("S16", "PASS" if same else "FAIL",
                "installed standards match bundled copy" if same else
                f"installed standards {ver(read(inst))} differ from bundled {ver(read(bundled))}; rerun standards-adopt to update")
 
