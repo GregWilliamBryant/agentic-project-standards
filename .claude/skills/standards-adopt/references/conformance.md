@@ -14,7 +14,7 @@ reading.
 | S4 | `design.md` has Context, Goals, Non-goals, Guiding principles, Success statement, Roadmap |
 | S5 | Roadmap milestones use `### MS n — Name — State` with a valid state |
 | S6 | `.local/` is excluded from version control |
-| S7 | `docs/agents/autonomous-loop.md` exists |
+| S7 | `docs/agents/autonomous-loop.md` matches the bundled reference (without leading comments) |
 | S8 | Nested `CLAUDE.md` files are thin pointers to the `AGENTS.md` beside them |
 | S9 | Every spec under `.local/specs/` has `spec.md` |
 | S10 | Each `spec.md` has the template sections and a valid state |
@@ -23,7 +23,7 @@ reading.
 | S13 | Durable docs (outside `.local/`) do not link into `.local/` |
 | S14 | No competing structures: roadmap, plan, TODO or task files outside the standard locations |
 | S15 | `docs/standards/agentic-project-standards.md` exists |
-| S16 | The installed standards match the version bundled with this skill |
+| S16 | The installed standards match the bundled canonical content |
 
 ## Manual
 
