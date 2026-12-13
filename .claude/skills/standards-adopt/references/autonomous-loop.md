@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 <!-- Install as docs/agents/autonomous-loop.md without these two comment lines. -->
 # Autonomous loop
 
@@ -64,7 +64,10 @@ Discovering defects during delivery is expected. Delivery challenges the impleme
 - WHEN a phase requires further work, the agent SHALL retain the appropriate task state for subsequent iterations.
 - IF the current approach cannot progress, THEN the agent SHALL consider alternative approaches or other meaningful work within the specification.
 - IF an unresolved decision or constraint affects subsequent delivery, THEN the agent SHALL record it in the specification workspace.
+- IF progress is impossible without something the specification does not allow, THEN the agent SHALL record the missing detail or unanswered question in the specification workspace, reference it from the specification, and continue other meaningful work.
 - IF no authorised meaningful work remains, THEN the agent SHALL stop and seek human direction.
+
+The specification sets the guardrails for new dependencies, security and cost. Where it is silent, the agent SHALL solve the problem without adding a dependency or service, spending more or relaxing a guardrail. The agent MAY adopt a trivial dependency: a common choice for the problem whose public record establishes it as safe.
 
 The agent SHALL NOT silently weaken requirements, expand scope or circumvent established governance.
 
@@ -97,6 +100,6 @@ Durable documentation SHALL NOT depend on `.local/`.
 - WHEN the specification appears complete, the agent SHALL evaluate its requirements holistically.
 - WHEN assessing completion, the agent SHALL verify that enduring knowledge has been promoted.
 - IF any requirement remains unsatisfied, THEN the specification SHALL remain active.
-- WHEN all requirements are demonstrably satisfied and enduring knowledge has been promoted, the agent SHALL set `**State:** Complete`.
+- WHEN all requirements are demonstrably satisfied and enduring knowledge has been promoted, the agent SHALL set `**State:** Complete`, push the working branch and open a pull request for human review.
 
 Specification completion is determined by requirement satisfaction, not task exhaustion.

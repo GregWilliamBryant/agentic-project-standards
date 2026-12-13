@@ -2,7 +2,7 @@
 
 Foundation standards for agent workflows, projects, skills and resources. Other projects reference these standards rather than restating them.
 
-Status: v0.6 — adds the task lifecycle and delivery verification. Open to review and refinement.
+Status: v0.7 — settles autonomy boundaries. Open to review and refinement.
 
 ---
 
@@ -241,7 +241,7 @@ Implementation and delivery:
 - Where the implementation needs refinement, make proportionate corrections. If substantial implementation work remains, return the task to `[P]`.
 - A task is `[X]` only when acceptance is demonstrably satisfied, and the task's changes are committed to the working branch. The specification's requirements define acceptance.
 - At the end of an iteration that does not complete the task, stage the task's changes.
-- Committing to the working branch is within the specification's autonomy. Pushing remains subject to section 11.
+- Committing to the working branch is within the specification's autonomy. Pushing the working branch is governed by section 11.
 
 Prefer:
 
@@ -324,10 +324,14 @@ Standards:
 - Specification intent and requirements are shaped through the human specification process and remain primarily human-owned. Tasks shape delivery and are owned by the agent to a considerable degree. An agent adapts tasks freely but does not rewrite requirements to make them easier to satisfy.
 - Authorised boundaries: everything inside the specification's scope is autonomous, except that an agent must obtain human approval to:
   - change specification intent or requirements;
-  - edit `design.md` goals, non-goals or milestones;
-  - take actions outside the repository or that are irreversible, such as pushing, publishing or deleting data;
-  - add new external dependencies or services;
-  - make changes with security, credential or cost implications.
+  - edit `design.md` goals, non-goals or milestones, other than updating a milestone's state;
+  - take actions outside the repository or that are irreversible, such as merging, pushing to the default branch, publishing or deleting data.
+- Pushing the working branch and opening a pull request are within the specification's autonomy. On completing a specification, the agent pushes the working branch and opens a pull request for human review.
+- The specification sets the guardrails for new external dependencies and services, for security and credential changes, and for cost. It states them explicitly or sets criteria. Specification authors should answer these questions up front, through guiding principles or explicitly.
+- Where the specification is silent, the agent solves the problem without adding a dependency or service, spending more or relaxing a guardrail.
+- A trivial dependency needs no approval. A dependency is trivial when it is a common choice for the problem, such as YAML parsing or DOM traversal, and its public record establishes it as safe: wide adoption, an active release history, a good ratio of reported vulnerabilities to corrections, and no unresolved advisories in a public vulnerability database.
+- If progress is impossible without something the specification does not allow, record the missing detail or unanswered question in the specification workspace, reference it from the specification, and continue other meaningful work. Stop only when no authorised work remains.
+- Neither the specification nor the approach has to be right first time. Pull request review is where feedback happens, shaping both the system and how it is built.
 - Enduring knowledge must be promoted into the appropriate durable documentation rather than retained solely within a specification workspace.
 - Promote knowledge as soon as it is established, and check again before declaring the specification complete. Promote by kind:
   - changes to project intent go to `/docs/project/design.md`;
@@ -355,7 +359,3 @@ A repository retains the knowledge required to continue the project, not the wor
 - Integrate these principles with existing repository and agent contribution standards rather than treating them as an independent framework.
 - Preserve the distinction between human-and-agent-friendly documentation and concise agent-specific guidance, and maintain cross-references between them.
 - Do not introduce additional documentation structures or process ceremony without establishing their value.
-
-## Open items
-
-- **Autonomy boundaries.** The operational loop guidance (`/docs/agents/autonomous-loop.md`) defers to the approval boundaries in section 11 and does not restate them. Review those boundaries against how the loop operates in practice, including how much the operational guidance should carry and whether any boundary should be relaxed.

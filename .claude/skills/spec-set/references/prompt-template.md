@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 # prompt.md template
 
 Write this to `.local/agent/prompt.md`, replacing `<name>` with the specification

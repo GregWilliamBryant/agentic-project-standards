@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 # Establishing the initial design file
 
 `docs/project/design.md` is the single document that lets someone understand the
@@ -6,7 +6,7 @@ project's purpose, boundaries, ambitions, progress and direction. It is
 lightweight and stakeholder-friendly. This is the user's document: you help them
 find the words, you do not decide the project's intent.
 
-Editing goals, non-goals and milestones needs human approval. Everything below is
+Editing goals, non-goals and milestones needs human approval (an agent may update a milestone's state). Everything below is
 a draft the user confirms.
 
 ## 1. Mine what exists

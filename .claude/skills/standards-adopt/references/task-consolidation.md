@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 # Rebuilding specifications from existing task files
 
 Repos often hold tasks in many places: checklists in docs, TODO files, plan files,

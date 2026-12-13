@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 # Classifying existing material
 
 Adoption is a restructure, not a bolt-on. Every instruction-bearing file gets a

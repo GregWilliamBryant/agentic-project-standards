@@ -180,7 +180,6 @@ svg .head-no{fill:var(--open)}
       <li><a href="#completion">11. Completion and autonomy</a></li>
       <li><a href="#intent">12. Guiding intent</a></li>
       <li><a href="#applying">13. Applying the standards</a></li>
-      <li><a href="#open">Open items</a></li>
     </ol>
     <div class="sub"><a href="#reading">How to read this page</a></div>
   </div>
@@ -190,7 +189,7 @@ svg .head-no{fill:var(--open)}
 <header>
   <h1>Agentic Project Standards</h1>
   <p class="lead">Foundation standards for agent workflows, projects, skills and resources. Other projects reference these standards rather than restating them.</p>
-  <p><span class="chip durable">v0.6 — adds the task lifecycle and delivery verification</span></p>
+  <p><span class="chip durable">v0.7 — settles autonomy boundaries</span></p>
 </header>
 
 <section aria-labelledby="reading">
@@ -575,7 +574,7 @@ and why it matters.
       <li>Where the implementation needs refinement, make proportionate corrections. If substantial implementation work remains, return the task to <code>[P]</code>.</li>
       <li>A task is <code>[X]</code> only when acceptance is demonstrably satisfied, and the task's changes are committed to the working branch. The specification's requirements define acceptance.</li>
       <li>At the end of an iteration that does not complete the task, stage the task's changes.</li>
-      <li>Committing to the working branch is within the specification's autonomy. Pushing remains subject to section 11.</li>
+      <li>Committing to the working branch is within the specification's autonomy. Pushing the working branch is governed by section 11.</li>
     </ul>
   </div>
   <div class="pair">
@@ -771,12 +770,16 @@ and why it matters.
       <li>Authorised boundaries: everything inside the specification's scope is autonomous, except that an agent must obtain human approval to:
         <ul>
           <li>change specification intent or requirements;</li>
-          <li>edit <code>design.md</code> goals, non-goals or milestones;</li>
-          <li>take actions outside the repository or that are irreversible, such as pushing, publishing or deleting data;</li>
-          <li>add new external dependencies or services;</li>
-          <li>make changes with security, credential or cost implications.</li>
+          <li>edit <code>design.md</code> goals, non-goals or milestones, other than updating a milestone's state;</li>
+          <li>take actions outside the repository or that are irreversible, such as merging, pushing to the default branch, publishing or deleting data.</li>
         </ul>
       </li>
+      <li>Pushing the working branch and opening a pull request are within the specification's autonomy. On completing a specification, the agent pushes the working branch and opens a pull request for human review.</li>
+      <li>The specification sets the guardrails for new external dependencies and services, for security and credential changes, and for cost. It states them explicitly or sets criteria. Specification authors should answer these questions up front, through guiding principles or explicitly.</li>
+      <li>Where the specification is silent, the agent solves the problem without adding a dependency or service, spending more or relaxing a guardrail.</li>
+      <li>A trivial dependency needs no approval. A dependency is trivial when it is a common choice for the problem, such as YAML parsing or DOM traversal, and its public record establishes it as safe: wide adoption, an active release history, a good ratio of reported vulnerabilities to corrections, and no unresolved advisories in a public vulnerability database.</li>
+      <li>If progress is impossible without something the specification does not allow, record the missing detail or unanswered question in the specification workspace, reference it from the specification, and continue other meaningful work. Stop only when no authorised work remains.</li>
+      <li>Neither the specification nor the approach has to be right first time. Pull request review is where feedback happens, shaping both the system and how it is built.</li>
       <li>Enduring knowledge must be promoted into the appropriate durable documentation rather than retained solely within a specification workspace.</li>
       <li>Promote knowledge as soon as it is established, and check again before declaring the specification complete. Promote by kind:
         <ul>
@@ -909,14 +912,6 @@ and why it matters.
   </div>
 </section>
 
-<section aria-labelledby="open">
-  <h2 id="open">Open items<a class="hash" href="#open" aria-label="Link to this section">#</a></h2>
-  <div class="kind open"><span class="label">Open</span>
-    <ul>
-      <li><strong>Autonomy boundaries.</strong> The operational loop guidance (<code>/docs/agents/autonomous-loop.md</code>) defers to the approval boundaries in section 11 and does not restate them. Review those boundaries against how the loop operates in practice, including how much the operational guidance should carry and whether any boundary should be relaxed.</li>
-    </ul>
-  </div>
-</section>
 
 </main>
 </div>

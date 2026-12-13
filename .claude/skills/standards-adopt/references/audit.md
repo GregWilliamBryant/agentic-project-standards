@@ -1,4 +1,4 @@
-<!-- standards-version: v0.6 -->
+<!-- standards-version: v0.7 -->
 # Full audit
 
 A read-only pass over everything that carries instructions, plans or project

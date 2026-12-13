@@ -20,6 +20,12 @@ Create `.local/specs/<name>/spec.md` and any supporting files. Do not edit
    - **Milestone:** read the Roadmap in `design.md` and pick the milestone by
      **name**. If none fits, tell the user. Adding or editing milestones needs
      human approval, so do not do it here.
+   - **Guardrails:** ask whether the change may add dependencies or services,
+     touch security or credentials, or incur cost. Record each answer as a
+     requirement, either explicitly or as criteria. If the user has no answer,
+     the default stands: the agent adds no dependency or service, spends no
+     more and relaxes no guardrail. Trivial, well-established dependencies need
+     no entry.
 3. **Draft the requirements** using [references/ears.md](references/ears.md).
 4. **Draft the tasks** using [references/tasks.md](references/tasks.md).
 5. **Write `spec.md`** from [references/spec-template.md](references/spec-template.md).
