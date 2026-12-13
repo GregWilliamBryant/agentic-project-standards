@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Check that the HTML handbook carries every statement in agentic-project-standards.md,
+"""Check that the HTML handbook carries every statement in docs/standards/agentic-project-standards.md,
 and that the bundled copy is identical and skill references are stamped with the current standards version.
 
-agentic-project-standards.md is the single source of truth. This script only reports drift;
+docs/standards/agentic-project-standards.md is the single source of truth. This script only reports drift;
 it never rewrites a file. Exit status 1 if any copy is out of sync.
 """
 import html, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-COPIES = ["agentic-project-standards.html"]
+SOURCE = "docs/standards/agentic-project-standards.md"
+COPIES = ["docs/standards/agentic-project-standards.html"]
 
 
 def norm(text):
@@ -56,7 +57,7 @@ def statements(md):
 
 
 def main():
-    md = (ROOT / "agentic-project-standards.md").read_text()
+    md = (ROOT / SOURCE).read_text()
     stmts = statements(md)
     version = re.search(r"^Status: (v[\d.]+)", md, re.M).group(1)
     failed = False
@@ -73,10 +74,10 @@ def main():
     # The standards copy bundled with standards-adopt must be identical.
     bundled = ROOT / ".claude/skills/standards-adopt/assets/agentic-project-standards.md"
     if not bundled.is_file() or bundled.read_text() != md:
-        print(f"{bundled.relative_to(ROOT)}: differs from agentic-project-standards.md; copy it over")
+        print(f"{bundled.relative_to(ROOT)}: differs from {SOURCE}; copy it over")
         failed = True
     else:
-        print(f"{bundled.relative_to(ROOT)}: identical to agentic-project-standards.md")
+        print(f"{bundled.relative_to(ROOT)}: identical to {SOURCE}")
     # Skill references are derived from the standard; each carries a version stamp.
     for ref in sorted(ROOT.glob(".claude/skills/*/references/*.md")):
         m = re.match(r"<!-- standards-version: (v[\d.]+) -->", ref.read_text())
