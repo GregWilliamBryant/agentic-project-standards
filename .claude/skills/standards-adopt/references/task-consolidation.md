@@ -42,8 +42,8 @@ Tell the user what you found as a short table before going further.
 - **Snapshots and logs**: history. Retire, or leave under a clearly named
   historical location if the user wants it kept. They never become tasks.
 
-A list of 176 completed tasks does not become 176 tasks. It becomes, at most, an
-outcome describing what exists now.
+A long list of completed tasks does not become one task per item. It becomes, at
+most, an outcome describing what exists now.
 
 ## 3. Cluster into specifications
 

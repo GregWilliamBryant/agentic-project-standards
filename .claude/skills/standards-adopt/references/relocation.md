@@ -18,10 +18,10 @@ From the audit's destination table, sort the changes into three kinds.
 
 Present each in the same shape, plainly:
 
-> **Fold `docs/architecture/phase-one-task-plan.md` into the specification workspace.**
-> *What it is now:* a 136-line task plan, linked from nowhere.
-> *Proposed:* its open tasks become tasks in the adoption spec; its design
-> reasoning becomes `outcomes/phase-one-approach.md`; the original is deleted.
+> **Fold `<old-plan>.md` into the specification workspace.**
+> *What it is now:* a long task plan, linked from nowhere.
+> *Proposed:* its open tasks become tasks in a spec; its design reasoning
+> becomes `outcomes/<approach>.md`; the original is deleted.
 > *Why:* tasks belong to specs, and a plan in `docs/` is a competing structure.
 > *You lose:* nothing, since every section is accounted for below.
 > *Alternatives:* keep it as a historical record under `docs/standards/`, or
